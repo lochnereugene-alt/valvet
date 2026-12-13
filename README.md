@@ -58,7 +58,7 @@ The GitHub Actions workflow builds Valvet on pushes to `main`. It deploys only a
 1. Connect a real AI provider through a protected server-side endpoint. Keep provider keys out of browser code.
 2. Implement secure owner/admin roles using server-verified authorization.
 3. Build a server-controlled coin ledger with transaction history and fraud controls.
-4. Follow [PAYMENT-REQUIREMENTS.md](./PAYMENT-REQUIREMENTS.md): all customer payments must use Standard Bank's approved corporate PayShap / PayShap Request arrangement and post directly into the nominated Standard Bank receiving account after bank-confirmed clearing. Obtain written approval for the exact 18+ AI-companion business model before enabling checkout; credit coins only after server-side bank-confirmed payment verification.
+4. Follow [PAYMENT-REQUIREMENTS.md](./PAYMENT-REQUIREMENTS.md): use the active Capitec Entrepreneur Account only after bank/provider eligibility is confirmed; accept approved instant checkout methods (no PayShap); confirm the actual payout timing and direct-settlement path; obtain written approval for Valvet's exact 18+ AI-companion model; and credit coins only after server-side payment verification.
 5. Implement age assurance appropriate to target markets, consent/boundary controls, reporting, blocking, moderation, privacy policy, terms and legal review.
 6. Define retention, deletion, access controls and backup procedures for private customer data.
 7. Test security and reliability before accepting customers or payments.
