@@ -26,3 +26,21 @@
 .adult-footnote{font-size:10px;line-height:1.7;color:var(--muted);margin:18px 0 0}
 @media(max-width:900px){.adult-controls{grid-template-columns:1fr 1fr}.adult-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.adult-controls{grid-template-columns:1fr;gap:8px}.adult-grid{grid-template-columns:1fr}.adult-card{min-height:235px}.adult-safety{padding:14px}}
+
+
+/* Firebase account screens */
+.auth-panel{margin:0 0 28px}
+.auth-status{padding:12px 15px;margin:0 0 15px;border:1px solid var(--line);border-radius:9px;background:rgba(139,209,172,.06);color:var(--muted);font-size:11px;line-height:1.6}
+.auth-status[data-kind="success"]{border-color:rgba(139,209,172,.35);color:#a9dfbf}
+.auth-status[data-kind="error"],.auth-status[data-kind="warning"]{border-color:rgba(232,167,189,.35);color:#efb5c7}
+.auth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.auth-card{display:flex;flex-direction:column;gap:10px;padding:22px;border:1px solid var(--line);border-radius:14px;background:rgba(29,25,40,.75)}
+.auth-card h2{font-family:var(--serif);font-size:25px;font-weight:500;margin:0 0 6px}
+.auth-card label{font-size:10px;color:var(--muted);margin-top:3px}
+.auth-card input{width:100%;box-sizing:border-box;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:#100e19;color:var(--text);font:inherit;font-size:12px;outline:none}
+.auth-card input:focus{border-color:rgba(232,167,189,.55)}
+.auth-card button:disabled{opacity:.6;cursor:wait}
+.auth-text-button{align-self:flex-start;border:0;background:none;color:var(--pink);padding:7px 0;font-size:10px}
+.auth-signed-in{max-width:520px}
+.auth-signed-in strong{color:var(--text);font-weight:600}
+@media(max-width:620px){.auth-grid{grid-template-columns:1fr}.auth-card{padding:18px}}
