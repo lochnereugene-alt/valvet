@@ -41,6 +41,16 @@ jobs:
             echo "::notice::Build passed. Firebase Hosting deployment is waiting for the repository secret FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4."
           fi
 
+      - name: Authenticate Firebase CLI
+        if: steps.firebase-credential.outputs.available == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4 }}
+
+      - name: Deploy Firestore security rules
+        if: steps.firebase-credential.outputs.available == 'true'
+        run: npx --yes firebase-tools deploy --only firestore:rules --project valvet-7efe4 --non-interactive
+
       - name: Deploy to Firebase Hosting
         if: steps.firebase-credential.outputs.available == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
