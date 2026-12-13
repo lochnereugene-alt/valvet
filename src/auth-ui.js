@@ -17,6 +17,7 @@ const status = $("#auth-status");
 const forms = $("#auth-forms");
 const nav = $(".main-nav");
 const topActions = $(".top-actions");
+let accountCreationInProgress = false;
 
 function setStatus(message, kind = "info") {
   if (!status) return;
@@ -77,7 +78,9 @@ if (!isConfigured || !auth) {
 } else {
   onAuthStateChanged(auth, (user) => {
     if (user && !user.emailVerified) {
-      // Do not let unverified accounts enter the product.
+      // Firebase signs a new user in immediately after account creation.
+      // Let the signup handler send the verification email before signing out.
+      if (accountCreationInProgress) return;
       void signOut(auth).finally(() => {
         setStatus("Please verify your email address using the link we sent before signing in to Valvet.", "warning");
       });
@@ -108,6 +111,7 @@ $("#signup-form")?.addEventListener("submit", async (event) => {
   button.textContent = "Creating account…";
 
   try {
+    accountCreationInProgress = true;
     const credential = await createUserWithEmailAndPassword(auth, email, password);
     track("sign_up_completed");
     await updateProfile(credential.user, { displayName });
@@ -140,6 +144,7 @@ $("#signup-form")?.addEventListener("submit", async (event) => {
     track("sign_up_failed");
     setStatus(firebaseMessage(error), "error");
   } finally {
+    accountCreationInProgress = false;
     button.disabled = false;
     button.textContent = "Create account";
   }
