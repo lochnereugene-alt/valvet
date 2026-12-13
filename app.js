@@ -44,6 +44,12 @@ function showPage(name) {
   $$(".page").forEach(element => element.classList.toggle("active", element.id === "page-" + page));
   $$(".nav-link").forEach(element => element.classList.toggle("active", element.dataset.page === page));
   window.scrollTo({ top: 0, behavior: "smooth" });
+
+  // Track only non-sensitive app sections. Private chat and adults-only sections
+  // are deliberately excluded from analytics.
+  if (["auth", "discover", "wallet", "account"].includes(page)) {
+    window.valvetAnalytics?.track("app_section_viewed", { section: page });
+  }
 }
 window.addEventListener("valvet:auth-state", (event) => {
   state.authenticated = Boolean(event.detail?.signedIn);
