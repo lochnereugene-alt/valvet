@@ -17,6 +17,7 @@ const state = {
   ageVerified: storage.get("age_verified", false),
   coins: storage.get("preview_coins", 120),
   conversations: storage.get("conversations", []),
+  authenticated: false,
   currentCompanion: null,
   currentExperience: null
 };
@@ -38,11 +39,23 @@ function updateCoins() {
   $("#wallet-coins").textContent = state.coins.toLocaleString();
 }
 function showPage(name) {
-  const page = name || "discover";
+  const requestedPage = name || "discover";
+  const page = (!state.authenticated && requestedPage !== "auth") ? "auth" : requestedPage;
   $$(".page").forEach(element => element.classList.toggle("active", element.id === "page-" + page));
   $$(".nav-link").forEach(element => element.classList.toggle("active", element.dataset.page === page));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+window.addEventListener("valvet:auth-state", (event) => {
+  state.authenticated = Boolean(event.detail?.signedIn);
+  if (!state.authenticated) {
+    $("#age-overlay").hidden = true;
+    showPage("auth");
+    return;
+  }
+  showPage("discover");
+  if (!state.ageVerified) $("#age-overlay").hidden = false;
+  else $("#age-overlay").hidden = true;
+});
 function addBubble(type, message) {
   const bubble = document.createElement("div");
   bubble.className = "chat-bubble " + type;
@@ -100,6 +113,10 @@ function openChat(name, experience = null) {
   showPage("chat");
 }
 function startExperience(label) {
+  if (!state.authenticated) {
+    showPage("auth");
+    return;
+  }
   if (!state.ageVerified) {
     $("#age-overlay").hidden = false;
     toast("Confirm that you are 18 or older to enter.");
@@ -111,6 +128,10 @@ function startExperience(label) {
 }
 function sendMessage(event) {
   event.preventDefault();
+  if (!state.authenticated) {
+    showPage("auth");
+    return;
+  }
   const input = $("#chat-input");
   const message = input.value.trim();
   if (!message) return;
@@ -151,6 +172,10 @@ function ageNo() {
 document.addEventListener("click", event => {
   const pageButton = event.target.closest("[data-page]");
   if (pageButton) {
+    if (!state.authenticated) {
+      showPage("auth");
+      return;
+    }
     if (pageButton.dataset.page === "adult" && !state.ageVerified) {
       $("#age-overlay").hidden = false;
       toast("Adults-only area. Confirm your age to continue.");
@@ -166,6 +191,10 @@ document.addEventListener("click", event => {
   }
   const chatButton = event.target.closest("[data-chat]");
   if (chatButton) {
+    if (!state.authenticated) {
+      showPage("auth");
+      return;
+    }
     openChat(chatButton.dataset.chat);
     return;
   }
@@ -189,7 +218,7 @@ document.addEventListener("click", event => {
   if (action === "age-no") ageNo();
   if (action === "payment-info") $("#modal-backdrop").hidden = false;
   if (action === "close-modal") $("#modal-backdrop").hidden = true;
-  if (action === "home") showPage("discover");
+  if (action === "home") showPage(state.authenticated ? "discover" : "auth");
   if (action === "leave") {
     document.body.innerHTML = "<main style='font:16px sans-serif;color:#eee;background:#100e19;min-height:100vh;display:grid;place-items:center;text-align:center;padding:2rem'><h1>Valvet is for adults only.</h1></main>";
   }
@@ -201,5 +230,5 @@ $("#modal-backdrop").addEventListener("click", event => {
 $("#year").textContent = new Date().getFullYear();
 updateCoins();
 renderConversations();
-if (state.ageVerified) $("#age-overlay").hidden = true;
+$("#age-overlay").hidden = true;
 })();
