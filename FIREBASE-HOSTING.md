@@ -35,10 +35,10 @@ This avoids installing software on your Windows computer. Firebase Cloud Shell i
    ```
 7. Deploy only the website Hosting files:
    ```bash
-   firebase deploy --only hosting --project valvet-7efe4
+   firebase deploy --only hosting,firestore:rules --project valvet-7efe4
    ```
 
-The repository already has `firebase.json` configured with `dist` as the Hosting folder and `.firebaserc` configured for `valvet-7efe4`. **Do not run `firebase init` for this existing repository**; it is not needed and can overwrite the Hosting settings already configured for the Vite build.
+The repository already has `firebase.json` configured with `dist` as the Hosting folder and `.firebaserc` configured for `valvet-7efe4`. The same deployment command also publishes the repository's restrictive Firestore security rules so signed-in users can create/read/update only their own basic profile. **Do not run `firebase init` for this existing repository**; it is not needed and can overwrite the Hosting settings already configured for the Vite build.
 
 If Firebase asks you to create the default Hosting site during the first deployment, confirm the default site for project `valvet-7efe4`. When deployment succeeds, the CLI prints the live Hosting URL, normally `https://valvet-7efe4.web.app`.
 
