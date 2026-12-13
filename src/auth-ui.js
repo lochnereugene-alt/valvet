@@ -9,7 +9,7 @@ import {
   signOut,
   updateProfile
 } from "firebase/auth";
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { auth, db, isConfigured } from "./firebase.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -71,6 +71,24 @@ function firebaseMessage(error) {
   return messages[error?.code] || "The request could not be completed. Please try again.";
 }
 
+async function ensureUserProfile(user) {
+  if (!db || !user) return;
+  try {
+    const profileRef = doc(db, "users", user.uid);
+    const profile = await getDoc(profileRef);
+    if (!profile.exists()) {
+      await setDoc(profileRef, {
+        displayName: user.displayName || "Valvet member",
+        email: user.email || "",
+        createdAt: serverTimestamp()
+      });
+    }
+  } catch (error) {
+    console.warn("Valvet profile sync failed:", error);
+    setStatus("You're signed in, but your profile could not be synced yet. Some account features may be unavailable until database access is configured.", "warning");
+  }
+}
+
 if (!isConfigured || !auth) {
   setStatus("Valvet accounts are not configured yet. Please contact support.", "error");
   if (forms) forms.hidden = true;
@@ -87,6 +105,7 @@ if (!isConfigured || !auth) {
       return;
     }
     showAppForUser(user);
+    if (user) void ensureUserProfile(user);
   });
 }
 
@@ -116,6 +135,15 @@ $("#signup-form")?.addEventListener("submit", async (event) => {
     track("sign_up_completed");
     await updateProfile(credential.user, { displayName });
 
+    let verificationSent = false;
+    try {
+      await sendEmailVerification(credential.user);
+      verificationSent = true;
+    } catch (verificationError) {
+      console.warn("Valvet verification email could not be sent:", verificationError);
+    }
+
+    let profileSaved = true;
     try {
       await setDoc(doc(db, "users", credential.user.uid), {
         displayName,
@@ -123,20 +151,18 @@ $("#signup-form")?.addEventListener("submit", async (event) => {
         createdAt: serverTimestamp()
       });
     } catch (profileError) {
+      profileSaved = false;
       console.error("Valvet profile write failed:", profileError);
-      await signOut(auth);
-      setStatus("Your login was created, but the customer profile could not be saved. Please contact support before using account features.", "warning");
-      event.currentTarget.reset();
-      return;
     }
 
-    try {
-      await sendEmailVerification(credential.user);
-      await signOut(auth);
+    await signOut(auth);
+
+    if (!verificationSent) {
+      setStatus("Your account was created, but the verification email could not be sent. Try signing in again to request another email, or contact support.", "warning");
+    } else if (!profileSaved) {
+      setStatus("Your verification email was sent. The profile could not be saved yet; after verifying your email, sign in and Valvet will retry the profile setup.", "warning");
+    } else {
       setStatus("Your Valvet account has been created. Check your inbox (and spam folder) for the verification link, verify your email, then sign in.", "success");
-    } catch (verificationError) {
-      await signOut(auth);
-      setStatus("Your account was created, but the verification email could not be sent. Please try signing in again or contact support.", "warning");
     }
 
     event.currentTarget.reset();
