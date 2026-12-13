@@ -11,11 +11,56 @@
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 <header class="topbar">
 <a class="brand" href="#" data-action="home"><span class="brand-mark">V</span><span>valvet<span class="brand-dot">.</span></span></a>
-<nav class="main-nav" aria-label="Main navigation"><button class="nav-link active" data-page="discover">Discover</button><button class="nav-link" data-page="messages">Messages</button><button class="nav-link" data-page="wallet">Wallet</button><button class="nav-link" data-page="adult">Adults 18+</button></nav>
-<div class="top-actions"><button class="coin-pill" data-page="wallet"><span class="coin-icon">✦</span><span id="header-coins">120</span> coins</button><button class="avatar-button" data-page="account" aria-label="Open account">E</button></div>
+<nav class="main-nav" aria-label="Main navigation" hidden><button class="nav-link active" data-page="discover">Discover</button><button class="nav-link" data-page="messages">Messages</button><button class="nav-link" data-page="wallet">Wallet</button><button class="nav-link" data-page="adult">Adults 18+</button></nav>
+<div class="top-actions" hidden><button class="coin-pill" data-page="wallet"><span class="coin-icon">✦</span><span id="header-coins">120</span> coins</button><button class="avatar-button" data-page="account" aria-label="Open account">E</button></div>
 </header>
 <main id="app-main" class="shell">
-<section class="page active" id="page-discover">
+<section class="page active auth-entry-page" id="page-auth">
+  <div class="auth-entry-layout">
+    <div class="auth-entry-copy">
+      <div class="eyebrow"><span class="pulse"></span> YOUR PRIVATE AI SPACE</div>
+      <h1>Welcome to<br><em>Valvet.</em></h1>
+      <p>Sign in or create your account to enter. Meet imaginative AI companions and explore conversations on your terms.</p>
+      <div class="auth-entry-points">
+        <span>✦ Fictional AI companions only</span>
+        <span>◈ Private personal account</span>
+        <span>⌑ One-time coin purchases planned · no subscriptions</span>
+      </div>
+      <div class="auth-entry-note">18+ only · Every companion is clearly labelled as AI.</div>
+    </div>
+    <div class="auth-entry-forms">
+      <div class="auth-entry-heading">
+        <div class="eyebrow">ACCESS YOUR ACCOUNT</div>
+        <h2>Sign in or join Valvet</h2>
+        <p class="muted">Your account is required before entering the app.</p>
+      </div>
+      <div class="auth-status" id="auth-status" role="status" aria-live="polite">Connecting securely to Valvet accounts…</div>
+      <div class="auth-grid" id="auth-forms">
+        <form class="auth-card" id="signup-form">
+          <div class="eyebrow">NEW TO VALVET</div><h2>Create account</h2>
+          <label for="signup-name">Display name</label>
+          <input id="signup-name" name="name" type="text" maxlength="80" autocomplete="name" required>
+          <label for="signup-email">Email address</label>
+          <input id="signup-email" name="email" type="email" autocomplete="email" required>
+          <label for="signup-password">Password</label>
+          <input id="signup-password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+          <label class="auth-age-check" for="signup-age"><input id="signup-age" type="checkbox" required> I confirm that I am 18 or older.</label>
+          <button class="button button-primary full-width" type="submit">Create account</button>
+        </form>
+        <form class="auth-card" id="signin-form">
+          <div class="eyebrow">ALREADY A MEMBER?</div><h2>Sign in</h2>
+          <label for="signin-email">Email address</label>
+          <input id="signin-email" name="email" type="email" autocomplete="email" required>
+          <label for="signin-password">Password</label>
+          <input id="signin-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="button button-secondary full-width" type="submit">Sign in</button>
+          <button class="auth-text-button" id="reset-password" type="button">Forgot your password?</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="page" id="page-discover">
 <div class="hero"><div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> YOUR PRIVATE AI SPACE</div><h1>Connection,<br><em>on your terms.</em></h1><p>Meet imaginative AI companions, start a conversation, and make every moment your own.</p><button class="button button-primary" data-scroll="companions">Explore companions <span>↗</span></button><div class="hero-note"><span class="tiny-shield">◆</span> Private by design · Every companion is AI</div></div>
 <div class="hero-art" aria-label="Abstract glowing artwork"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orb-core"><span>V</span></div><div class="floating-card card-top"><span class="mini-spark">✦</span><span>Always a new story</span></div><div class="floating-card card-bottom"><span class="online-dot"></span><span>AI companions, clearly labelled</span></div></div></div>
 <section class="section-block" id="companions"><div class="section-heading"><div><div class="eyebrow">FIND YOUR VIBE</div><h2>Meet your companions</h2><p class="muted">Fictional AI personalities. Not real people.</p></div><div class="filter-row" role="group" aria-label="Filter companions"><button class="filter-chip selected" data-filter="all">All</button><button class="filter-chip" data-filter="warm">Warm</button><button class="filter-chip" data-filter="playful">Playful</button><button class="filter-chip" data-filter="thoughtful">Thoughtful</button></div></div>
@@ -54,36 +99,14 @@
 <div class="section-heading"><div><h2>What can coins unlock?</h2><p class="muted">Example uses — final prices will be displayed before confirmation.</p></div></div><div class="uses-grid"><div class="use-card"><span>✉</span><strong>AI messaging</strong><small>Continue conversations</small></div><div class="use-card"><span>◈</span><strong>Profile promotion</strong><small>Increase profile visibility</small></div><div class="use-card"><span>✦</span><strong>AI sessions</strong><small>Unlock premium sessions</small></div></div>
 </section>
 <section class="page" id="page-account">
-<div class="page-heading"><div class="eyebrow">YOUR SPACE</div><h1>Account</h1><p class="muted">Create your Valvet account or sign in securely.</p></div>
-<div class="auth-panel" id="auth-panel">
-<div class="auth-status" id="auth-status" role="status">Connecting securely to Valvet accounts…</div>
-<div class="auth-grid" id="auth-forms">
-<form class="auth-card" id="signup-form">
-<div class="eyebrow">NEW TO VALVET</div><h2>Create account</h2>
-<label for="signup-name">Display name</label><input id="signup-name" name="name" type="text" maxlength="80" autocomplete="name" required>
-<label for="signup-email">Email address</label><input id="signup-email" name="email" type="email" autocomplete="email" required>
-<label for="signup-password">Password</label><input id="signup-password" name="password" type="password" minlength="8" autocomplete="new-password" required>
-<button class="button button-primary full-width" type="submit">Create account</button>
-</form>
-<form class="auth-card" id="signin-form">
-<div class="eyebrow">WELCOME BACK</div><h2>Sign in</h2>
-<label for="signin-email">Email address</label><input id="signin-email" name="email" type="email" autocomplete="email" required>
-<label for="signin-password">Password</label><input id="signin-password" name="password" type="password" autocomplete="current-password" required>
-<button class="button button-secondary full-width" type="submit">Sign in</button>
-<button class="auth-text-button" id="reset-password" type="button">Forgot your password?</button>
-</form>
-</div>
-<div class="auth-card auth-signed-in" id="signed-in-panel" hidden>
-<div class="eyebrow">SIGNED IN</div><h2>Your Valvet account</h2>
-<p class="muted">Signed in as <strong id="signed-in-email"></strong></p>
-<button class="button button-secondary" id="signout-button" type="button">Sign out</button>
-</div>
-</div>
+<div class="page-heading"><div class="eyebrow">YOUR SPACE</div><h1>Account</h1><p class="muted">Manage your Valvet profile.</p></div>
+<div class="account-card"><div class="account-avatar" id="account-avatar">V</div><div><h2 id="account-display-name">Your Valvet account</h2><p class="muted" id="account-email"></p><span class="preview-label">SIGNED IN SECURELY</span></div></div>
 <div class="settings-list"><div><span>Companion type</span><strong>AI characters only</strong></div><div><span>Billing</span><strong>Direct, one-time purchases only · not active</strong></div><div><span>Privacy</span><strong>Your account profile is private to your signed-in account</strong></div></div>
-<div class="owner-preview"><div class="eyebrow">OWNER CONSOLE</div><h2>Private administration</h2><p>Your normal customer login does not grant owner privileges. Owner access, customer management, AI settings and payment reports must be authorised on a trusted server with a separately assigned owner role.</p><span class="preview-label">OWNER ROLE NOT YET ASSIGNED</span></div>
+<div class="owner-preview"><div class="eyebrow">OWNER CONSOLE</div><h2>Private administration</h2><p>Your normal customer login does not grant owner privileges. Owner access, customer management, AI settings and payment reports require a separately verified owner role.</p><span class="preview-label">OWNER ROLE NOT YET ASSIGNED</span></div>
+<div class="account-signout"><button class="button button-secondary" id="signout-button" type="button">Sign out</button></div>
 </section>
 </main>
 <footer class="footer"><a class="brand footer-brand" href="#" data-action="home"><span class="brand-mark">V</span><span>valvet<span class="brand-dot">.</span></span></a><span>AI companions · 18+ only</span><span>© <span id="year"></span> Valvet</span></footer>
-<div class="age-overlay" id="age-overlay" role="dialog" aria-modal="true" aria-labelledby="age-title"><div class="age-card"><div class="brand-mark age-mark">V</div><div class="eyebrow">WELCOME TO VALVET</div><h2 id="age-title">A space for adults.</h2><p>You must be 18 years or older to enter. Valvet companions are fictional AI characters, not real people.</p><div class="age-actions"><button class="button button-primary full-width" data-action="age-yes">I am 18 or older</button><button class="button button-quiet full-width" data-action="age-no">I am under 18</button></div><small>By entering, you confirm that you meet the minimum age requirement and agree to follow the platform rules.</small></div></div>
+<div class="age-overlay" id="age-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="age-title"><div class="age-card"><div class="brand-mark age-mark">V</div><div class="eyebrow">WELCOME TO VALVET</div><h2 id="age-title">A space for adults.</h2><p>You must be 18 years or older to enter. Valvet companions are fictional AI characters, not real people.</p><div class="age-actions"><button class="button button-primary full-width" data-action="age-yes">I am 18 or older</button><button class="button button-quiet full-width" data-action="age-no">I am under 18</button></div><small>By entering, you confirm that you meet the minimum age requirement and agree to follow the platform rules.</small></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div><div class="modal-backdrop" id="modal-backdrop" hidden><div class="notice-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="Close">×</button><div class="modal-spark">✦</div><h2 id="modal-title">Payments are not live yet</h2><p id="modal-copy">This is a working design preview. No money can be taken and no coins will be added until secure payment processing is configured.</p><button class="button button-primary full-width" data-action="close-modal">Got it</button></div></div>
 </body></html>
