@@ -1,29 +1,37 @@
 # Valvet
 
-A responsive web-app foundation for Valvet, an 18+ AI companion experience.
+Valvet is an 18+ web-app prototype for fictional AI companions. Every character is an AI; there are no human performers or real-person profiles.
 
-## Included in this first build
-- Responsive dark premium interface
-- 18+ entry gate
-- Fictional AI companion discovery cards, clearly labelled as AI
-- Companion conversation preview with sample replies
-- Preview coin wallet and example one-time coin packs
-- Coin use examples for messaging, profile promotion, and AI sessions
-- Account and owner-console placeholder screens
-- Browser-local preview state for age confirmation, preview balance, and conversations
-- Static hosting configuration for Netlify
+## Current front-end preview
+
+- Responsive dark interface for desktop and mobile.
+- 18+ self-confirmation gate.
+- Fictional AI companion discovery and chat preview.
+- Adults-only text-roleplay choices: flirt and tease, strip-tease story, and romance/foreplay.
+- Boundary/tone selector for adult roleplay.
+- AI disclosure throughout the experience; adult roleplay preview is non-graphic and text-only.
+- Preview coin wallet with illustrative one-time purchase packs. No subscriptions.
+- Account and owner-console layout reserved for the owner's personal account.
+- Browser-local preview state for age confirmation, demo coin balance, and conversation names.
+- Static Netlify hosting configuration.
 
 ## Run locally
-No build tools or package installation are required. Open the index.html file in a browser, or serve the folder with any static web server.
 
-## Important: preview, not production payments
-The conversation replies and coin balance are demo interactions. The displayed coin pack prices are illustrative only. No payment is processed and no real coin purchase is available. Do not enable checkout until a payment provider has approved the exact AI/adult-content business model and a secure server-side integration has been implemented.
+No build tools or package installation are required. Open `index.html` in a browser or serve this directory with a static web server.
 
-Production work still required:
-1. Real authentication and database storage.
-2. Server-side owner role and protected admin endpoints.
-3. AI provider integration, content controls, and transparent AI disclosure.
-4. A payment processor approved in writing, with verified webhooks, idempotent one-time coin crediting, refunds, and chargeback handling.
-5. Privacy policy, terms, moderation/reporting, age assurance, and legal review for target markets.
+## Important: this is not production-ready
 
-Never trust a browser balance or a client-side payment success message to award purchased coins.
+The chat replies and coin balance are demonstrations. No customer account is created, no live AI model is called, and no payment is processed. The age gate is a self-confirmation screen, not reliable age assurance. Browser-local storage is not an account database.
+
+**Do not treat the current preview coin balance as money or enable checkout.** The pack prices are illustrative only. Valvet's intended billing model is direct, one-time purchases only; no recurring subscriptions. A payment provider must first approve the exact 18+ AI roleplay business model in writing. Payment creation and coin crediting must happen on a trusted server with verified webhooks, idempotency, refunds, and chargeback handling.
+
+## Production work still required
+
+1. **Customer accounts:** connect a dedicated Firebase project, enable Firebase Authentication, and store customer data in Firestore with restrictive security rules.
+2. **Owner access:** create a server-verified owner role (for example, Firebase custom claims). Never rely on a client-side flag or a hidden admin page to protect the owner's account.
+3. **Live AI:** connect an AI provider through a server-side endpoint; keep provider keys out of browser code, disclose AI clearly, and enforce age/content controls.
+4. **Payments:** select a processor that has explicitly approved this business category. Implement only direct, one-time checkout and award coins only after server-side webhook verification.
+5. **Age and safety:** implement age assurance appropriate to the markets served, consent/boundary controls, reporting, blocking, privacy policy, terms, and legal review.
+6. **Deployment access:** the current Netlify project has team SSO access protection enabled. It must be reviewed before ordinary customers can access the production site.
+
+Never put Firebase service-account keys, AI provider secrets, or payment secrets in this public repository or in browser JavaScript.
