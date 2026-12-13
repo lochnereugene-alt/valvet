@@ -1,48 +1,78 @@
 # Valvet — Firebase Hosting setup
 
-The repository is configured to build the Vite app into `dist/` and publish that folder to Firebase Hosting for project `valvet-7efe4`.
+Valvet is a Vite web app. Its current repository already contains the Firebase JavaScript SDK integration, Firebase project selection, Firestore rules, and Firebase Hosting configuration.
 
-## What is already configured in GitHub
+## Recommended first deployment: Firebase Cloud Shell
 
-- `firebase.json` now defines the Hosting public folder as `dist`.
-- `.firebaserc` selects `valvet-7efe4`.
-- `.github/workflows/firebase-hosting.yml` installs the packages, runs the production build, and deploys to Firebase Hosting after the deploy credential is added as a GitHub Actions secret.
-- The workflow will still build-check the project if the Firebase deploy secret has not yet been configured; it will not publish until the secret exists.
+This avoids installing software on your Windows computer. Firebase Cloud Shell is browser-based, includes Node.js and the Firebase CLI, and is pre-authenticated when opened from the Firebase console.
 
-## One-time secure deployment connection
+1. Open [Valvet Firebase Hosting](https://console.firebase.google.com/project/valvet-7efe4/hosting).
+2. Click the **Cloud Shell** terminal icon near the top-right of the Firebase console. Wait for the terminal panel to open.
+3. Check the Node version:
+   ```bash
+   node --version
+   ```
+   This project specifies Node.js 22.12.0 or newer. If the version shown is below 22.12, run:
+   ```bash
+   nvm install 22
+   nvm use 22
+   ```
+4. Confirm Firebase CLI is available and that Cloud Shell can see the correct project:
+   ```bash
+   firebase --version
+   firebase projects:list
+   ```
+   Confirm that `valvet-7efe4` appears. Cloud Shell normally authenticates automatically from the Firebase console account.
+5. Download the existing GitHub project into Cloud Shell:
+   ```bash
+   git clone https://github.com/lochnereugene-alt/valvet.git
+   cd valvet
+   ```
+6. Install the project's dependencies and make the production build:
+   ```bash
+   npm install
+   npm run build
+   ```
+7. Deploy only the website Hosting files:
+   ```bash
+   firebase deploy --only hosting --project valvet-7efe4
+   ```
 
-Firebase's official GitHub integration can create a deploy service account, store its key as a GitHub secret, and generate workflow files automatically. The repository already contains a workflow, so use the manual service-account method below or use the CLI wizard and keep only one production workflow.
+The repository already has `firebase.json` configured with `dist` as the Hosting folder and `.firebaserc` configured for `valvet-7efe4`. **Do not run `firebase init` for this existing repository**; it is not needed and can overwrite the Hosting settings already configured for the Vite build.
 
-### Create a deploy service account
+If Firebase asks you to create the default Hosting site during the first deployment, confirm the default site for project `valvet-7efe4`. When deployment succeeds, the CLI prints the live Hosting URL, normally `https://valvet-7efe4.web.app`.
 
-1. Open [Google Cloud Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts?project=valvet-7efe4) and confirm the selected project is **valvet-7efe4**.
-2. Create a service account, for example `github-valvet-hosting`.
-3. Grant it the **Firebase Hosting Admin** role. For CLI-based deployment setup, also grant **Service Usage API Keys Viewer** if the CLI reports that permission is needed.
-4. Create a JSON key for that service account and download it. Keep the file private; do not commit it to GitHub and do not send it in chat.
+## Alternative: GitHub Actions automatic deployment
 
-### Add the key to GitHub as an encrypted Actions secret
+The repository also contains `.github/workflows/firebase-hosting.yml`. It runs a build on pushes to `main`. It deploys only when the encrypted GitHub repository secret `FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4` has been added. The Cloud Shell method above does not need that secret.
 
-1. Open [Valvet GitHub Actions secrets](https://github.com/lochnereugene-alt/valvet/settings/secrets/actions).
-2. Choose **New repository secret**.
-3. Enter this exact name: `FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4`.
-4. Open the downloaded JSON key in a text editor, copy the entire JSON contents into the secret's **Secret** field, and save.
-5. Delete the local downloaded key after confirming the secret has been saved securely. Never paste the JSON into a GitHub source file.
+## Firebase JavaScript SDK
 
-After the secret exists, open the repository's **Actions** tab and run **Valvet build and Firebase Hosting deploy** using **Run workflow**, or push a later commit to `main`. The workflow will build the Vite app and deploy the resulting `dist` folder to Firebase Hosting.
+The SDK is already in `package.json` as the `firebase` dependency. The app uses the modular SDK:
 
-## Confirm the Hosting site and Auth domain
+- `src/firebase.js` initializes the Firebase app, Authentication, and Firestore.
+- `src/firebase-init.js` exposes the initialized Firebase services to the front-end.
+- `src/auth-ui.js` implements email/password registration, sign-in, password reset, sign-out and a basic Firestore profile write.
 
-1. Open [Firebase Hosting for Valvet](https://console.firebase.google.com/project/valvet-7efe4/hosting). Complete **Get started** if Firebase asks you to initialize Hosting.
-2. After the first successful deploy, Firebase will provide a `web.app` and `firebaseapp.com` address.
-3. In Firebase Authentication → Settings → Authorized domains, make sure the exact Hosting hostname is authorized. The project's default `valvet-7efe4.web.app` and `valvet-7efe4.firebaseapp.com` domains were already listed in the setup information supplied by the owner.
+There is no need to paste the older CDN script snippet from Firebase's setup wizard into `index.html`; this Vite project imports the SDK through npm instead.
 
-## Current limits and important cautions
+In the Firebase console, make sure Email/Password is enabled under Authentication → Sign-in method, and that the rules in `firestore.rules` have been published in Firestore → Rules.
 
-Firebase Hosting's no-cost allowance currently includes up to 10 GB of stored Hosting content and 10 GB/month of data transfer (shown in the Firebase pricing docs as 360 MB/day). Exceeding no-cost limits can disable Hosting on the no-cost plan or require a billing upgrade. Monitor usage in Firebase Console. The Hosting allowance does not make AI inference, adult age-verification services, or payment processing free.
+## After the first deployment
 
-This is still a prototype until live AI, real server-side wallet/payment handling, secure owner permissions, age assurance and legal/compliance checks are implemented. Do not enable checkout or take customer payments yet.
+1. Open the Hosting URL printed by the CLI.
+2. In Authentication → Settings → Authorized domains, make sure the exact hostname is present (the default `valvet-7efe4.web.app` and `valvet-7efe4.firebaseapp.com` domains were previously listed in the project setup).
+3. Test account creation, sign-in, sign-out and password reset.
 
-Official documentation:
-- [Firebase Hosting GitHub integration](https://firebase.google.com/docs/hosting/github-integration)
+## Important current status
+
+The GitHub Actions build has passed for the current source. Firebase Hosting is not yet confirmed deployed.
+
+This project is still a prototype: chat replies are samples, the coin balance is a browser demo, payments are not connected, secure owner/admin permissions are not complete, and the 18+ self-confirmation screen is not independent age verification. Do not accept payments until the missing services, security, age assurance, and business/legal approvals are completed.
+
+## Official documentation
+
+- [Firebase Cloud Shell](https://firebase.google.com/docs/cloud-shell)
+- [Firebase Hosting quickstart](https://firebase.google.com/docs/hosting/quickstart)
+- [Firebase CLI reference](https://firebase.google.com/docs/cli/)
 - [Firebase Hosting usage and quotas](https://firebase.google.com/docs/hosting/usage-quotas-pricing)
-- [Firebase Hosting GitHub Action](https://github.com/FirebaseExtended/action-hosting-deploy)
