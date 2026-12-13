@@ -15,7 +15,19 @@ Valvet is an 18+ web-app prototype for fictional AI companions. Every character 
 - Browser-local preview state for age confirmation, demo coin balance, and conversation names.
 - Static Netlify hosting configuration.
 
-## Run locally
+## Firebase setup
+
+The repository includes the Firebase Web SDK, Firebase Authentication sign-up/sign-in/password-reset UI, and Firestore rules that allow each signed-in customer to read their own profile only. The public Firebase web-app configuration is in `src/firebase.js`; no service-account key is included.
+
+Before account creation works:
+1. In Firebase Console, open **Authentication → Sign-in method** and enable **Email/Password**.
+2. Open **Firestore Database** and create the database in production mode.
+3. In Firestore **Rules**, publish the contents of `firestore.rules`.
+4. In **Authentication → Settings → Authorized domains**, ensure `valvetcom.netlify.app` is listed.
+
+The app creates `users/{uid}` profile documents. All other Firestore documents are denied by default; wallets, payments and admin data must be handled through trusted server code. Signing in does not grant owner privileges.
+
+
 
 No build tools or package installation are required. Open `index.html` in a browser or serve this directory with a static web server.
 
@@ -35,3 +47,4 @@ The chat replies and coin balance are demonstrations. No customer account is cre
 6. **Deployment access:** the current Netlify project has team SSO access protection enabled. It must be reviewed before ordinary customers can access the production site.
 
 Never put Firebase service-account keys, AI provider secrets, or payment secrets in this public repository or in browser JavaScript.
+
