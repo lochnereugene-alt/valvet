@@ -5,6 +5,7 @@
 <meta name="description" content="Valvet — a private space to meet your AI companions."><title>Valvet — AI Companions</title>
 <link rel="stylesheet" href="./styles.css"><script type="module" src="./app.js"></script>
 <script type="module" src="./src/firebase-init.js"></script>
+<script type="module" src="./src/auth-ui.js"></script>
 </head>
 <body>
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -52,9 +53,35 @@
 <div class="wallet-notice"><span>ⓘ</span><p>Coin packs are illustrative preview prices. Payments, refunds, and automatic coin crediting will only be enabled after an approved payment provider and secure server verification are configured. Coins are not cash and cannot be transferred or withdrawn in this preview.</p></div>
 <div class="section-heading"><div><h2>What can coins unlock?</h2><p class="muted">Example uses — final prices will be displayed before confirmation.</p></div></div><div class="uses-grid"><div class="use-card"><span>✉</span><strong>AI messaging</strong><small>Continue conversations</small></div><div class="use-card"><span>◈</span><strong>Profile promotion</strong><small>Increase profile visibility</small></div><div class="use-card"><span>✦</span><strong>AI sessions</strong><small>Unlock premium sessions</small></div></div>
 </section>
-<section class="page" id="page-account"><div class="page-heading"><div class="eyebrow">YOUR SPACE</div><h1>Account</h1><p class="muted">Manage your Valvet preview profile.</p></div><div class="account-card"><div class="account-avatar">V</div><div><h2>Owner account setup</h2><p class="muted">This area is reserved for your personal Valvet account.</p><span class="preview-label">SECURE SIGN-IN NOT CONNECTED</span></div></div>
-<div class="settings-list"><div><span>Age and safety</span><strong>18+ gate enabled in this preview</strong></div><div><span>Companion type</span><strong>AI characters only</strong></div><div><span>Billing</span><strong>Direct, one-time purchases only · not active</strong></div><div><span>Privacy</span><strong>Preview data stored in this browser only</strong></div></div>
-<div class="owner-preview"><div class="eyebrow">OWNER CONSOLE</div><h2>Your private admin workspace</h2><p>Only your verified owner account should access customer records, AI settings, and payment reports. This must be enforced on the server with a protected owner role; hiding a button in the browser is not security.</p><span class="preview-label">OWNER ACCESS AWAITS SECURE AUTHENTICATION</span></div></section>
+<section class="page" id="page-account">
+<div class="page-heading"><div class="eyebrow">YOUR SPACE</div><h1>Account</h1><p class="muted">Create your Valvet account or sign in securely.</p></div>
+<div class="auth-panel" id="auth-panel">
+<div class="auth-status" id="auth-status" role="status">Connecting securely to Valvet accounts…</div>
+<div class="auth-grid" id="auth-forms">
+<form class="auth-card" id="signup-form">
+<div class="eyebrow">NEW TO VALVET</div><h2>Create account</h2>
+<label for="signup-name">Display name</label><input id="signup-name" name="name" type="text" maxlength="80" autocomplete="name" required>
+<label for="signup-email">Email address</label><input id="signup-email" name="email" type="email" autocomplete="email" required>
+<label for="signup-password">Password</label><input id="signup-password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+<button class="button button-primary full-width" type="submit">Create account</button>
+</form>
+<form class="auth-card" id="signin-form">
+<div class="eyebrow">WELCOME BACK</div><h2>Sign in</h2>
+<label for="signin-email">Email address</label><input id="signin-email" name="email" type="email" autocomplete="email" required>
+<label for="signin-password">Password</label><input id="signin-password" name="password" type="password" autocomplete="current-password" required>
+<button class="button button-secondary full-width" type="submit">Sign in</button>
+<button class="auth-text-button" id="reset-password" type="button">Forgot your password?</button>
+</form>
+</div>
+<div class="auth-card auth-signed-in" id="signed-in-panel" hidden>
+<div class="eyebrow">SIGNED IN</div><h2>Your Valvet account</h2>
+<p class="muted">Signed in as <strong id="signed-in-email"></strong></p>
+<button class="button button-secondary" id="signout-button" type="button">Sign out</button>
+</div>
+</div>
+<div class="settings-list"><div><span>Companion type</span><strong>AI characters only</strong></div><div><span>Billing</span><strong>Direct, one-time purchases only · not active</strong></div><div><span>Privacy</span><strong>Your account profile is private to your signed-in account</strong></div></div>
+<div class="owner-preview"><div class="eyebrow">OWNER CONSOLE</div><h2>Private administration</h2><p>Your normal customer login does not grant owner privileges. Owner access, customer management, AI settings and payment reports must be authorised on a trusted server with a separately assigned owner role.</p><span class="preview-label">OWNER ROLE NOT YET ASSIGNED</span></div>
+</section>
 </main>
 <footer class="footer"><a class="brand footer-brand" href="#" data-action="home"><span class="brand-mark">V</span><span>valvet<span class="brand-dot">.</span></span></a><span>AI companions · 18+ only</span><span>© <span id="year"></span> Valvet</span></footer>
 <div class="age-overlay" id="age-overlay" role="dialog" aria-modal="true" aria-labelledby="age-title"><div class="age-card"><div class="brand-mark age-mark">V</div><div class="eyebrow">WELCOME TO VALVET</div><h2 id="age-title">A space for adults.</h2><p>You must be 18 years or older to enter. Valvet companions are fictional AI characters, not real people.</p><div class="age-actions"><button class="button button-primary full-width" data-action="age-yes">I am 18 or older</button><button class="button button-quiet full-width" data-action="age-no">I am under 18</button></div><small>By entering, you confirm that you meet the minimum age requirement and agree to follow the platform rules.</small></div></div>
