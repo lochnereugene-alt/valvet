@@ -9,12 +9,15 @@ These requirements govern every customer payment, coin top-up, and paid feature 
 - A payment is considered paid only after the bank/provider returns a final, authenticated successful/cleared status. PayShap is designed to clear in real time after authorisation; do not describe a request as paid merely because it was created, displayed, redirected, or accompanied by a screenshot.
 - PayShap is a domestic South African ZAR rail. Do not silently substitute cards, ordinary EFT, crypto, wallets, or another gateway method. Customers outside supported South African PayShap banks cannot use this required payment route.
 
-## Where funds must land
+## Where funds must land — Standard Bank is mandatory
 
-- Successful customer payments must credit the nominated bank account controlled by the Valvet merchant/business (or its verified owner where the bank contract expressly permits this).
+- All customer payments must be processed through Standard Bank's approved corporate PayShap / PayShap Request arrangement.
+- The final receiving account must be the nominated Standard Bank account controlled by the Valvet merchant/business (or its verified owner only where Standard Bank's written merchant agreement permits this).
+- The expected flow is: customer approves a PayShap request in their own participating bank -> PayShap interbank clearing -> payment is credited and visible in the nominated Standard Bank account, with bank-confirmed status available to Valvet for reconciliation.
+- The acceptance requirement is immediate posting/availability in the nominated Standard Bank account after successful authorisation and clearing, not merely a "successful" API response or a later payout from an intermediary wallet.
 - Do not route proceeds into an unrelated third-party wallet or payment-provider balance and later pay them out on a routine delayed settlement cycle.
-- Before choosing any provider, obtain written confirmation of the exact fund flow: payer bank -> clearing/settlement destination -> Valvet's nominated bank account; whether the funds are immediately available there; transaction limits; fees; settlement timing; and reserve/hold rights.
-- A real-time PayShap rail does not automatically mean an intermediary's merchant settlement to the nominated account is real-time. Verify both stages separately.
+- Before production activation, obtain written confirmation from Standard Bank of the exact merchant product and fund flow, the receiving account that will be credited, what "immediate posting" means for that account, transaction and daily limits, fees, charges, any reserves/holds, and availability for Valvet's exact 18+ AI-companion model.
+- Standard Bank's published Rapid Payments Platform / PayShap for Corporates information describes receiving instant payments with immediate posting and notification. This is the target product behaviour, but Valvet's own merchant access, nominated-account configuration and business-category approval still require direct bank confirmation.
 
 ## Secure fulfilment
 
