@@ -43,6 +43,10 @@ The repository is configured for Firebase project `valvet-7efe4`.
 
 Enable **Authentication → Sign-in method → Email/Password** in Firebase Console and publish the contents of `firestore.rules` in Firestore Rules.
 
+## Analytics
+
+PostHog EU browser analytics is integrated. To activate it, add the public project token as the GitHub Actions repository variable `VITE_POSTHOG_KEY`. See [POSTHOG-EU.md](./POSTHOG-EU.md) for setup and privacy details.
+
 ## Hosting
 
 See [FIREBASE-HOSTING.md](./FIREBASE-HOSTING.md) for the Firebase Hosting setup.
