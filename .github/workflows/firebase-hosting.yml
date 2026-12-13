@@ -1,0 +1,50 @@
+name: Valvet build and Firebase Hosting deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4 }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build Valvet
+        run: npm run build
+
+      - name: Check Firebase deployment credential
+        id: firebase-credential
+        shell: bash
+        run: |
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Build passed. Firebase Hosting deployment is waiting for the repository secret FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4."
+          fi
+
+      - name: Deploy to Firebase Hosting
+        if: steps.firebase-credential.outputs.available == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4 }}
+          projectId: valvet-7efe4
+          channelId: live
