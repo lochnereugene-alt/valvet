@@ -12,53 +12,83 @@ import { auth, db, isConfigured } from "./firebase.js";
 const $ = (selector) => document.querySelector(selector);
 const status = $("#auth-status");
 const forms = $("#auth-forms");
-const signedInPanel = $("#signed-in-panel");
+const nav = $(".main-nav");
+const topActions = $(".top-actions");
 
 function setStatus(message, kind = "info") {
+  if (!status) return;
   status.textContent = message;
   status.dataset.kind = kind;
   status.hidden = false;
+}
+
+function showAppForUser(user) {
+  const signedIn = Boolean(user);
+
+  if (nav) nav.hidden = !signedIn;
+  if (topActions) topActions.hidden = !signedIn;
+
+  document.querySelectorAll(".page").forEach((page) => {
+    page.classList.toggle("active", page.id === (signedIn ? "page-discover" : "page-auth"));
+  });
+
+  if (user) {
+    const name = user.displayName || "Valvet member";
+    const email = user.email || "";
+    const nameElement = $("#account-display-name");
+    const emailElement = $("#account-email");
+    const avatar = $("#account-avatar");
+    if (nameElement) nameElement.textContent = name;
+    if (emailElement) emailElement.textContent = email;
+    if (avatar) avatar.textContent = name.trim().charAt(0).toUpperCase() || "V";
+    const headerAvatar = $(".avatar-button");
+    if (headerAvatar) headerAvatar.textContent = name.trim().charAt(0).toUpperCase() || "V";
+    setStatus("You're signed in. Welcome to Valvet.", "success");
+  } else if (isConfigured) {
+    setStatus("Sign in or create an account to continue.", "info");
+  }
+
+  window.dispatchEvent(new CustomEvent("valvet:auth-state", {
+    detail: { signedIn, uid: user?.uid || null }
+  }));
 }
 
 function firebaseMessage(error) {
   const messages = {
     "auth/email-already-in-use": "That email address already has an account. Please sign in.",
     "auth/invalid-email": "Please enter a valid email address.",
-    "auth/weak-password": "Please choose a password with at least 8 characters.",
+    "auth/weak-password": "Choose a password with at least 8 characters.",
     "auth/invalid-credential": "Email or password is incorrect.",
     "auth/user-disabled": "This account has been disabled. Please contact support.",
     "auth/too-many-requests": "Too many attempts. Please wait and try again.",
-    "auth/network-request-failed": "Network problem. Check your connection and try again."
+    "auth/network-request-failed": "Network problem. Check your connection and try again.",
+    "auth/operation-not-allowed": "Email/Password sign-in is not enabled in Firebase yet."
   };
   return messages[error?.code] || "The request could not be completed. Please try again.";
 }
 
 if (!isConfigured || !auth) {
-  setStatus("Firebase is not configured. Check the Valvet Firebase project settings.", "error");
-  forms.hidden = true;
+  setStatus("Valvet accounts are not configured yet. Please contact support.", "error");
+  if (forms) forms.hidden = true;
+  showAppForUser(null);
 } else {
-  onAuthStateChanged(auth, (user) => {
-    forms.hidden = Boolean(user);
-    signedInPanel.hidden = !user;
-    if (user) {
-      $("#signed-in-email").textContent = user.email || "No email address";
-      setStatus("You are securely signed in.", "success");
-    } else {
-      setStatus("Your account is protected by Firebase Authentication.", "info");
-    }
-  });
+  onAuthStateChanged(auth, (user) => showAppForUser(user));
 }
 
-$("#signup-form").addEventListener("submit", async (event) => {
+$("#signup-form")?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!auth || !db) return setStatus("Firebase is not ready. Please try again shortly.", "error");
+  if (!auth || !db) return setStatus("Valvet accounts are not ready. Please try again shortly.", "error");
 
   const displayName = $("#signup-name").value.trim();
   const email = $("#signup-email").value.trim();
   const password = $("#signup-password").value;
+  const confirmsAdult = $("#signup-age").checked;
 
   if (!displayName || !email || password.length < 8) {
     return setStatus("Enter your name, a valid email and a password of at least 8 characters.", "error");
+  }
+  if (!confirmsAdult) {
+    return setStatus("Valvet is for adults aged 18 and over. Please confirm your age to continue.", "error");
   }
 
   const button = event.currentTarget.querySelector('button[type="submit"]');
@@ -75,10 +105,10 @@ $("#signup-form").addEventListener("submit", async (event) => {
         email: credential.user.email,
         createdAt: serverTimestamp()
       });
-      setStatus("Account created. Welcome to Valvet.", "success");
+      setStatus("Your Valvet account is ready.", "success");
     } catch (profileError) {
       console.error("Valvet profile write failed:", profileError);
-      setStatus("Your login was created, but the profile database is not ready. Enable Firestore and deploy firestore.rules.", "warning");
+      setStatus("Your login was created, but the customer profile could not be saved. Please contact support before using account features.", "warning");
     }
 
     event.currentTarget.reset();
@@ -90,9 +120,9 @@ $("#signup-form").addEventListener("submit", async (event) => {
   }
 });
 
-$("#signin-form").addEventListener("submit", async (event) => {
+$("#signin-form")?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!auth) return setStatus("Firebase is not ready. Please try again shortly.", "error");
+  if (!auth) return setStatus("Valvet accounts are not ready. Please try again shortly.", "error");
 
   const email = $("#signin-email").value.trim();
   const password = $("#signin-password").value;
@@ -102,7 +132,6 @@ $("#signin-form").addEventListener("submit", async (event) => {
 
   try {
     await signInWithEmailAndPassword(auth, email, password);
-    setStatus("Signed in successfully.", "success");
     event.currentTarget.reset();
   } catch (error) {
     setStatus(firebaseMessage(error), "error");
@@ -112,8 +141,8 @@ $("#signin-form").addEventListener("submit", async (event) => {
   }
 });
 
-$("#reset-password").addEventListener("click", async () => {
-  if (!auth) return setStatus("Firebase is not ready.", "error");
+$("#reset-password")?.addEventListener("click", async () => {
+  if (!auth) return setStatus("Valvet accounts are not ready.", "error");
   const email = $("#signin-email").value.trim();
   if (!email) return setStatus("Enter your email address in the sign-in form first.", "error");
   try {
@@ -124,10 +153,10 @@ $("#reset-password").addEventListener("click", async () => {
   }
 });
 
-$("#signout-button").addEventListener("click", async () => {
+$("#signout-button")?.addEventListener("click", async () => {
+  if (!auth) return;
   try {
     await signOut(auth);
-    setStatus("You have signed out.", "success");
   } catch (error) {
     setStatus(firebaseMessage(error), "error");
   }
