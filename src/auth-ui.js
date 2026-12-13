@@ -1,3 +1,4 @@
+import { track } from "./posthog.js";
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -97,6 +98,7 @@ $("#signup-form")?.addEventListener("submit", async (event) => {
 
   try {
     const credential = await createUserWithEmailAndPassword(auth, email, password);
+    track("sign_up_completed");
     await updateProfile(credential.user, { displayName });
 
     try {
@@ -113,6 +115,7 @@ $("#signup-form")?.addEventListener("submit", async (event) => {
 
     event.currentTarget.reset();
   } catch (error) {
+    track("sign_up_failed");
     setStatus(firebaseMessage(error), "error");
   } finally {
     button.disabled = false;
@@ -132,8 +135,10 @@ $("#signin-form")?.addEventListener("submit", async (event) => {
 
   try {
     await signInWithEmailAndPassword(auth, email, password);
+    track("sign_in_completed");
     event.currentTarget.reset();
   } catch (error) {
+    track("sign_in_failed");
     setStatus(firebaseMessage(error), "error");
   } finally {
     button.disabled = false;
@@ -147,6 +152,7 @@ $("#reset-password")?.addEventListener("click", async () => {
   if (!email) return setStatus("Enter your email address in the sign-in form first.", "error");
   try {
     await sendPasswordResetEmail(auth, email);
+    track("password_reset_requested");
     setStatus("Password reset email sent. Check your inbox.", "success");
   } catch (error) {
     setStatus(firebaseMessage(error), "error");
@@ -157,6 +163,7 @@ $("#signout-button")?.addEventListener("click", async () => {
   if (!auth) return;
   try {
     await signOut(auth);
+    track("sign_out_completed");
   } catch (error) {
     setStatus(firebaseMessage(error), "error");
   }
