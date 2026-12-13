@@ -2,7 +2,9 @@ import posthog from "posthog-js";
 
 // This is the public PostHog project token, not a personal API key.
 // Configure it as VITE_POSTHOG_KEY in the build environment.
-const projectToken = import.meta.env.VITE_POSTHOG_KEY?.trim();
+// PostHog project tokens (phc_...) are public browser keys by design.
+// The env variable can override this value for another deployment/project.
+const projectToken = (import.meta.env.VITE_POSTHOG_KEY || "phc_rsB6WkHoZrGEWWssoESQ9CxqiXZXrbFmcNH7ykvsUbFN").trim();
 const isConfigured = Boolean(projectToken);
 
 if (isConfigured) {
