@@ -2,6 +2,8 @@ import { track } from "./posthog.js";
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  reload,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
@@ -73,7 +75,16 @@ if (!isConfigured || !auth) {
   if (forms) forms.hidden = true;
   showAppForUser(null);
 } else {
-  onAuthStateChanged(auth, (user) => showAppForUser(user));
+  onAuthStateChanged(auth, (user) => {
+    if (user && !user.emailVerified) {
+      // Do not let unverified accounts enter the product.
+      void signOut(auth).finally(() => {
+        setStatus("Please verify your email address using the link we sent before signing in to Valvet.", "warning");
+      });
+      return;
+    }
+    showAppForUser(user);
+  });
 }
 
 $("#signup-form")?.addEventListener("submit", async (event) => {
@@ -107,10 +118,21 @@ $("#signup-form")?.addEventListener("submit", async (event) => {
         email: credential.user.email,
         createdAt: serverTimestamp()
       });
-      setStatus("Your Valvet account is ready.", "success");
     } catch (profileError) {
       console.error("Valvet profile write failed:", profileError);
+      await signOut(auth);
       setStatus("Your login was created, but the customer profile could not be saved. Please contact support before using account features.", "warning");
+      event.currentTarget.reset();
+      return;
+    }
+
+    try {
+      await sendEmailVerification(credential.user);
+      await signOut(auth);
+      setStatus("Your Valvet account has been created. Check your inbox (and spam folder) for the verification link, verify your email, then sign in.", "success");
+    } catch (verificationError) {
+      await signOut(auth);
+      setStatus("Your account was created, but the verification email could not be sent. Please try signing in again or contact support.", "warning");
     }
 
     event.currentTarget.reset();
@@ -134,7 +156,21 @@ $("#signin-form")?.addEventListener("submit", async (event) => {
   button.textContent = "Signing in…";
 
   try {
-    await signInWithEmailAndPassword(auth, email, password);
+    const credential = await signInWithEmailAndPassword(auth, email, password);
+    await reload(credential.user);
+
+    if (!credential.user.emailVerified) {
+      try {
+        await sendEmailVerification(credential.user);
+      } catch (verificationError) {
+        // Firebase may rate-limit repeated verification emails. The existing
+        // verification link remains valid if one was already sent.
+      }
+      await signOut(auth);
+      setStatus("Please verify your email using the link sent to your inbox, then sign in again. Check your spam folder too.", "warning");
+      return;
+    }
+
     track("sign_in_completed");
     event.currentTarget.reset();
   } catch (error) {
