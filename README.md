@@ -21,7 +21,7 @@ This repository contains a product prototype and front-end foundation. It is **n
 | Area | Current status |
 |---|---|
 | Front-end and navigation | Prototype implemented |
-| Firebase sign-up/sign-in | Integrated; requires Email/Password provider enabled |
+| Firebase sign-up/sign-in | Integrated; Email/Password provider enabled; email verification required in current source |
 | Firestore profile | Code writes `users/{uid}`; requires `firestore.rules` to be published |
 | Chat | Sample replies only; no live AI provider |
 | Conversation history | Browser-local preview state; not secure cloud storage |
@@ -41,7 +41,7 @@ The repository is configured for Firebase project `valvet-7efe4`.
 - `.firebaserc` selects the correct project.
 - `firebase.json` configures Firebase Hosting to publish Vite's `dist/` folder.
 
-Enable **Authentication → Sign-in method → Email/Password** in Firebase Console and publish the contents of `firestore.rules` in Firestore Rules.
+Email/Password is enabled in Firebase Authentication. The current source sends a verification email at registration and blocks unverified accounts from entering the app. Test verification links from the deployed Hosting domain, and confirm the verification email arrives (including spam/junk folders). The `firestore.rules` file is prepared in this repository; it must be published in Firestore Rules before profile writes work.
 
 ## Analytics
 
