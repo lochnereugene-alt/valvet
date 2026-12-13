@@ -4,3 +4,25 @@
 @media(max-width:900px){.companion-grid{grid-template-columns:repeat(2,1fr)}.hero{padding-left:0;padding-right:0}.hero-art{transform:scale(.85)}}
 @media(max-width:620px){.topbar{height:65px;padding:0 5%}.brand{font-size:19px}.main-nav{gap:12px}.nav-link{font-size:10px}.top-actions{gap:8px}.coin-pill{font-size:10px;padding:8px}.avatar-button{height:30px;width:30px}.shell{width:90%}.page{padding-top:30px}.hero{grid-template-columns:1fr;padding-top:35px;gap:0}.hero h1{font-size:54px}.hero-art{height:245px;transform:scale(.78);margin-top:-5px}.section-heading{align-items:flex-start;flex-direction:column}.filter-row{gap:5px}.companion-grid{gap:10px}.portrait{height:145px}.card-content{padding:12px}.card-title-row{align-items:flex-start;flex-direction:column;gap:3px}.card-content p{font-size:10px;min-height:68px}.feature-strip{grid-template-columns:1fr;gap:20px}.feature-strip p{max-width:none}.message-layout{grid-template-columns:1fr}.conversation-list{border-right:0;border-bottom:1px solid var(--line)}.chat-placeholder{min-height:250px}.chat-top{padding:0 12px}.coin-cost{font-size:9px}.chat-body{min-height:300px;padding:15px}.pack-grid,.uses-grid{grid-template-columns:1fr}.pack-card{padding:18px}.wallet-hero{padding:24px}.wallet-balance strong{font-size:43px}.wallet-art{font-size:70px}.settings-list div{flex-direction:column;gap:6px}.settings-list strong{text-align:left}.footer{gap:10px;flex-wrap:wrap}.footer span{font-size:9px}.age-card,.notice-modal{padding:28px 22px}}
 @media(max-width:390px){.main-nav{gap:8px}.nav-link{font-size:9px}.coin-pill{padding:7px}.brand{gap:7px}.brand-mark{height:30px;width:30px}}
+
+
+/* Valvet 18+ experience screens */
+.adult-safety{display:flex;gap:15px;align-items:flex-start;padding:18px 20px;margin:0 0 24px;border:1px solid rgba(232,167,189,.25);border-radius:13px;background:rgba(232,167,189,.07)}
+.safety-symbol{flex:0 0 45px;height:45px;display:grid;place-items:center;border-radius:12px;background:rgba(232,167,189,.15);color:var(--pink);font-weight:700;font-size:15px}
+.adult-safety strong{display:block;font-size:12px;margin:2px 0 6px}
+.adult-safety p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+.adult-controls{display:grid;grid-template-columns:1fr 1.5fr 1fr 1.5fr;align-items:center;gap:12px;padding:17px 19px;margin-bottom:22px;background:rgba(29,25,40,.7);border:1px solid var(--line);border-radius:12px}
+.adult-controls label{font-size:10px;color:var(--muted);font-weight:600}
+.adult-controls select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#100e19;color:var(--text);font:inherit;font-size:11px}
+.adult-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.adult-card{display:flex;flex-direction:column;align-items:flex-start;min-height:270px;padding:21px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,rgba(44,34,54,.9),rgba(27,23,39,.9))}
+.adult-card:nth-child(2){background:linear-gradient(145deg,rgba(65,43,65,.8),rgba(27,23,39,.92))}
+.adult-card:nth-child(3){background:linear-gradient(145deg,rgba(48,43,71,.85),rgba(27,23,39,.92))}
+.adult-tag{font-size:8px;letter-spacing:1px;color:var(--green)}
+.adult-icon{font-size:30px;color:var(--pink);margin:22px 0 8px}
+.adult-card h2{font-family:var(--serif);font-size:23px;font-weight:500;margin:0 0 8px}
+.adult-card p{font-size:11px;line-height:1.7;color:var(--muted);margin:0 0 22px;flex:1}
+.adult-card .button{margin-top:auto}
+.adult-footnote{font-size:10px;line-height:1.7;color:var(--muted);margin:18px 0 0}
+@media(max-width:900px){.adult-controls{grid-template-columns:1fr 1fr}.adult-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.adult-controls{grid-template-columns:1fr;gap:8px}.adult-grid{grid-template-columns:1fr}.adult-card{min-height:235px}.adult-safety{padding:14px}}
