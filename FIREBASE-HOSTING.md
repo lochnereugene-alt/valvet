@@ -44,7 +44,17 @@ If Firebase asks you to create the default Hosting site during the first deploym
 
 ## Alternative: GitHub Actions automatic deployment
 
-The repository also contains `.github/workflows/firebase-hosting.yml`. It runs a build on pushes to `main`. It deploys only when the encrypted GitHub repository secret `FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4` has been added. The Cloud Shell method above does not need that secret.
+The repository also contains `.github/workflows/firebase-hosting.yml`. It builds on pushes to `main`, then publishes Firestore rules and Hosting when the encrypted GitHub repository secret `FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4` exists.
+
+To enable it:
+
+1. In Google Cloud Console, select project `valvet-7efe4` and create a service account for GitHub Actions.
+2. Grant the service account these project roles: **Firebase Hosting Admin** (`roles/firebasehosting.admin`), **Firebase Rules Admin** (`roles/firebaserules.admin`), and **Service Usage API Keys Viewer** (`roles/serviceusage.apiKeysViewer`). Add **Firebase Authentication Admin** (`roles/firebaseauth.admin`) if the Hosting action needs to manage authorized domains for preview channels.
+3. Create and download a JSON key for that service account. Keep it private; never paste it into chat or commit it to the repository.
+4. Open [Valvet GitHub Actions secrets](https://github.com/lochnereugene-alt/valvet/settings/secrets/actions/new). Set the secret name to exactly `FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4` and paste the complete JSON key as the secret value.
+5. Save the secret. The next push to `main` will run the build and then deploy Firestore rules and Hosting.
+
+The workflow intentionally does not contain credentials. Until this secret exists, the build can pass but deployment is skipped. The Cloud Shell method above is an alternative that does not need a GitHub secret.
 
 ## Firebase JavaScript SDK
 
