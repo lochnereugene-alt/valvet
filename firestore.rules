@@ -20,9 +20,35 @@ service cloud.firestore {
         && request.resource.data.displayName.size() <= 80;
 
       allow delete: if false;
+
+      // Each signed-in customer can access only their own conversation history.
+      match /conversations/{conversationId} {
+        allow read, create, update: if request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['companion', 'updatedAt'])
+          && request.resource.data.companion is string
+          && request.resource.data.companion.size() <= 40
+          && request.resource.data.updatedAt is timestamp;
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow delete: if request.auth != null && request.auth.uid == userId;
+
+        match /messages/{messageId} {
+          allow read: if request.auth != null && request.auth.uid == userId;
+          allow create: if request.auth != null
+            && request.auth.uid == userId
+            && request.resource.data.keys().hasOnly(['role', 'content', 'createdAt'])
+            && request.resource.data.role in ['user', 'assistant']
+            && request.resource.data.content is string
+            && request.resource.data.content.size() > 0
+            && request.resource.data.content.size() <= 500
+            && request.resource.data.createdAt is timestamp;
+          allow update: if false;
+          allow delete: if request.auth != null && request.auth.uid == userId;
+        }
+      }
     }
 
-    // Customer wallet, payment and admin collections remain server-only.
+    // Wallet, payment, balance, and admin collections remain server-only.
     match /{document=**} {
       allow read, write: if false;
     }
