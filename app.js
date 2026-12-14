@@ -28,7 +28,6 @@ const storage = {
 };
 const state = {
   ageVerified: storage.get("age_verified", false),
-  coins: storage.get("preview_coins", 120),
   conversations: storage.get("conversations", []),
   authenticated: false,
   uid: null,
@@ -48,10 +47,6 @@ function toast(message) {
   element.classList.add("show");
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => element.classList.remove("show"), 2800);
-}
-function updateCoins() {
-  $("#header-coins").textContent = state.coins.toLocaleString();
-  $("#wallet-coins").textContent = state.coins.toLocaleString();
 }
 function showPage(name) {
   const requestedPage = name || "discover";
@@ -191,13 +186,6 @@ async function sendMessage(event) {
   const input = $("#chat-input");
   const message = input.value.trim();
   if (!message) return;
-  if (state.coins < 2) {
-    toast("Not enough preview coins. Visit your wallet.");
-    return;
-  }
-  state.coins -= 2;
-  storage.set("preview_coins", state.coins);
-  updateCoins();
   addBubble("user", message);
   input.value = "";
 
@@ -236,7 +224,7 @@ async function sendMessage(event) {
     addBubble("ai", reply);
     await persistMessage("assistant", reply);
   }, 450);
-  toast("2 preview coins used. Sample reply only — no live AI is connected.");
+  toast("Free beta message sent. Sample reply only — live AI is not connected yet.");
 }
 function ageYes() {
   state.ageVerified = true;
@@ -295,19 +283,13 @@ document.addEventListener("click", event => {
   if (!action) return;
   if (action === "age-yes") ageYes();
   if (action === "age-no") ageNo();
-  if (action === "payment-info") $("#modal-backdrop").hidden = false;
-  if (action === "close-modal") $("#modal-backdrop").hidden = true;
   if (action === "home") showPage(state.authenticated ? "discover" : "auth");
   if (action === "leave") {
     document.body.innerHTML = "<main style='font:16px sans-serif;color:#eee;background:#100e19;min-height:100vh;display:grid;place-items:center;text-align:center;padding:2rem'><h1>Valvet is for adults only.</h1></main>";
   }
 });
 $("#chat-form").addEventListener("submit", sendMessage);
-$("#modal-backdrop").addEventListener("click", event => {
-  if (event.target.id === "modal-backdrop") $("#modal-backdrop").hidden = true;
-});
 $("#year").textContent = new Date().getFullYear();
-updateCoins();
 renderConversations();
 $("#age-overlay").hidden = true;
 })();
