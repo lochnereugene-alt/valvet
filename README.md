@@ -24,7 +24,7 @@ This repository contains a product prototype and front-end foundation. It is **n
 | Firebase sign-up/sign-in | Integrated; Email/Password provider enabled; email verification required in current source |
 | Firestore profile | Code writes `users/{uid}`; requires `firestore.rules` to be published |
 | Chat | Sample replies only; no live AI provider |
-| Conversation history | Browser-local preview state; not secure cloud storage |
+| Conversation history | Signed-in users' messages are stored in their own Firestore conversation documents; AI replies remain sample replies |
 | Coin wallet | Browser demo balance only; not real value |
 | Payments | Not connected; do not take payments |
 | Owner/admin controls | Secure server-verified owner role not implemented |
