@@ -23,7 +23,7 @@ service cloud.firestore {
 
       // Each signed-in customer can access only their own conversation history.
       match /conversations/{conversationId} {
-        allow read, create, update: if request.auth != null
+        allow create, update: if request.auth != null
           && request.auth.uid == userId
           && request.resource.data.keys().hasOnly(['companion', 'updatedAt'])
           && request.resource.data.companion is string
