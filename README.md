@@ -23,12 +23,12 @@ This repository contains a product prototype and front-end foundation. It is **n
 | Front-end and navigation | Prototype implemented |
 | Firebase sign-up/sign-in | Integrated; Email/Password provider enabled; email verification required in current source |
 | Firestore profile | Code writes `users/{uid}`; requires `firestore.rules` to be published |
-| Chat | Sample replies only; no live AI provider |
+| Chat | Sample replies only; no live AI model |
 | Conversation history | Signed-in users' messages are stored in their own Firestore conversation documents; AI replies remain sample replies |
-| Coin wallet | Browser demo balance only; not real value |
+| Coin wallet | Preview display only; not real value |
 | Payments | Not connected; do not take payments |
 | Owner/admin controls | Secure server-verified owner role not implemented |
-| Age assurance | Self-confirmation only; not independent verification |
+| Age assurance | Self-confirmation only; independent age assurance is still required for launch assessment |
 
 Do not advertise the app as revenue-generating or production-ready.
 
@@ -37,11 +37,11 @@ Do not advertise the app as revenue-generating or production-ready.
 The repository is configured for Firebase project `valvet-7efe4`.
 
 - `src/firebase.js` contains the public web-app configuration; it is not a service-account key.
-- `firestore.rules` restricts customers to their own basic profile.
+- `firestore.rules` restricts customers to their own basic profile and conversation history.
 - `.firebaserc` selects the correct project.
 - `firebase.json` configures Firebase Hosting to publish Vite's `dist/` folder.
 
-Email/Password is enabled in Firebase Authentication. The current source sends a verification email at registration and blocks unverified accounts from entering the app. Test verification links from the deployed Hosting domain, and confirm the verification email arrives (including spam/junk folders). The `firestore.rules` file is prepared in this repository; it must be published in Firestore Rules before profile writes work.
+Email/Password is enabled in Firebase Authentication. The current source sends a verification email at registration and blocks unverified accounts from entering the app. Test verification links from the deployed domain and confirm the verification email arrives (including spam/junk folders). The `firestore.rules` file is prepared in this repository; confirm the exact rules are published in Firebase Console before relying on profile and conversation writes.
 
 ## Analytics
 
@@ -51,14 +51,14 @@ PostHog EU browser analytics is integrated. To activate it, add the public proje
 
 See [FIREBASE-HOSTING.md](./FIREBASE-HOSTING.md) for the Firebase Hosting setup.
 
-The GitHub Actions workflow builds Valvet on pushes to `main`. It deploys only after the encrypted repository secret `FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4` is configured. The build-check can run before that secret is added.
+The GitHub Actions workflow builds Valvet on pushes to `main`. It deploys only after the encrypted repository secret `FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4` is configured. The build-check can run before that secret is added. The current Netlify production deployment is marked Ready; that status confirms deployment, not payment or AI readiness.
 
 ## Required before a commercial launch
 
 1. Connect a real AI provider through a protected server-side endpoint. Keep provider keys out of browser code.
 2. Implement secure owner/admin roles using server-verified authorization.
 3. Build a server-controlled coin ledger with transaction history and fraud controls.
-4. Follow [PAYMENT-REQUIREMENTS.md](./PAYMENT-REQUIREMENTS.md): use the active Capitec Entrepreneur Account only after bank/provider eligibility is confirmed; accept approved instant checkout methods (no PayShap); confirm the actual payout timing and direct-settlement path; obtain written approval for Valvet's exact 18+ AI-companion model; and credit coins only after server-side payment verification.
+4. Follow [PAYMENT-REQUIREMENTS.md](./PAYMENT-REQUIREMENTS.md): use the Standard Bank business account and merchant gateway only after account eligibility, merchant approval, Valvet's exact business-model acceptance, API access and settlement terms are confirmed in writing. Credit coins only after server-side payment verification.
 5. Add independent age assurance appropriate to target markets, consent/boundary controls, reporting, blocking, moderation, published privacy policy, terms, refunds and legal review.
 6. Define retention, deletion, access controls and backup procedures for private customer data.
 7. Test security and reliability before accepting customers or payments.
