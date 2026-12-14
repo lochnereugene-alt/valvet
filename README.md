@@ -34,7 +34,7 @@ Do not advertise the app as revenue-generating or production-ready.
 
 ## Firebase project
 
-The repository is configured for Firebase project `valvet-7efe4`.
+The repository is configured for Firebase project `valvet-706ea`.
 
 - `src/firebase.js` contains the public web-app configuration; it is not a service-account key.
 - `firestore.rules` restricts customers to their own basic profile and conversation history.
@@ -51,7 +51,7 @@ PostHog EU browser analytics is integrated. To activate it, add the public proje
 
 See [FIREBASE-HOSTING.md](./FIREBASE-HOSTING.md) for the Firebase Hosting setup.
 
-The GitHub Actions workflow builds Valvet on pushes to `main`. It deploys only after the encrypted repository secret `FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4` is configured. The build-check can run before that secret is added. The current Netlify production deployment is marked Ready; that status confirms deployment, not payment or AI readiness.
+The GitHub Actions workflow builds Valvet on pushes to `main`. It deploys only after the encrypted repository secret `FIREBASE_SERVICE_ACCOUNT_VALVET_706EA` is configured. The build-check can run before that secret is added. The current Netlify production deployment is marked Ready; that status confirms deployment, not payment or AI readiness.
 
 ## Required before a commercial launch
 
