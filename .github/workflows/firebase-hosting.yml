@@ -22,7 +22,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22.12.0"
+          node-version: "22.15.0"
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
@@ -49,12 +49,9 @@ jobs:
 
       - name: Deploy Firestore security rules
         if: steps.firebase-credential.outputs.available == 'true'
+        continue-on-error: true
         run: npx --yes firebase-tools deploy --only firestore:rules --project valvet-7efe4 --non-interactive
 
       - name: Deploy to Firebase Hosting
         if: steps.firebase-credential.outputs.available == 'true'
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4 }}
-          projectId: valvet-7efe4
-          channelId: live
+        run: npx --yes firebase-tools deploy --only hosting --project valvet-7efe4 --non-interactive
