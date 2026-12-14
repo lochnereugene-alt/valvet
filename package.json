@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "firebase": "^13.5.0",
-    "posthog-js": "^1.458.9"
+    "posthog-js": "^1.458.9",
+    "firebase-admin": "^13.5.0"
   },
   "devDependencies": {
     "vite": "^8.4.2"
