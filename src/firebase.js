@@ -2,21 +2,21 @@ import { initializeApp, getApps } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
+// These values must come from the Firebase Web App registered inside
+// the target project valvet-706ea. Never fall back to the old valvet-7efe4 app.
 const firebaseConfig = {
-  // Firebase web-app settings are public client configuration, not private keys.
-  // Netlify environment variables may override these values in future deployments.
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyDTnvlWEGc8TAelfblQ2HxgKf__qsdJtIs",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "valvet-7efe4.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "valvet-7efe4",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "valvet-7efe4.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "432130836070",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:432130836070:web:c86e14bb382415135a4fa7"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || ""
 };
 
 const requiredConfig = ["apiKey", "authDomain", "projectId", "appId"];
 const isConfigured = requiredConfig.every((key) =>
   typeof firebaseConfig[key] === "string" && firebaseConfig[key].trim().length > 0
-);
+) && firebaseConfig.projectId === "valvet-706ea";
 
 let app = null;
 let auth = null;
@@ -27,7 +27,7 @@ if (isConfigured) {
   auth = getAuth(app);
   db = getFirestore(app);
 } else {
-  console.info("Valvet Firebase is not configured yet. Add VITE_FIREBASE_* values in Netlify.");
+  console.warn("VALVET Firebase is not configured for valvet-706ea. Add the correct VITE_FIREBASE_* values before enabling sign-in.");
 }
 
 export { app, auth, db, isConfigured };
