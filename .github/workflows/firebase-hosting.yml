@@ -44,7 +44,9 @@ jobs:
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Build passed. Hosting deployment is waiting for FIREBASE_SERVICE_ACCOUNT_VALVET_706EA."
+            echo "::notice::Build passed, but Firebase deployment was skipped because FIREBASE_SERVICE_ACCOUNT_VALVET_706EA is not configured."
+            echo "### Firebase deployment not performed" >> "$GITHUB_STEP_SUMMARY"
+            echo "The Vite build completed, but Hosting and Firestore rules/indexes were **not deployed** because the Firebase service-account secret is missing." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Authenticate Firebase CLI
