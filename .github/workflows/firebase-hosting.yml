@@ -1,4 +1,4 @@
-name: Valvet build and Firebase Hosting deploy
+name: VALVET build and Firebase Hosting deploy
 
 on:
   push:
@@ -13,7 +13,13 @@ jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     env:
-      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4 }}
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_VALVET_706EA }}
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: valvet-706ea
+      VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
       VITE_POSTHOG_KEY: ${{ vars.VITE_POSTHOG_KEY }}
     steps:
       - name: Check out source
@@ -27,7 +33,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Build Valvet
+      - name: Build VALVET
         run: npm run build
 
       - name: Check Firebase deployment credential
@@ -38,20 +44,19 @@ jobs:
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Build passed. Firebase Hosting deployment is waiting for the repository secret FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4."
+            echo "::notice::Build passed. Hosting deployment is waiting for FIREBASE_SERVICE_ACCOUNT_VALVET_706EA."
           fi
 
       - name: Authenticate Firebase CLI
         if: steps.firebase-credential.outputs.available == 'true'
         uses: google-github-actions/auth@v2
         with:
-          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_VALVET_7EFE4 }}
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_VALVET_706EA }}
 
-      - name: Deploy Firestore security rules
+      - name: Deploy Firestore rules and indexes
         if: steps.firebase-credential.outputs.available == 'true'
-        continue-on-error: true
-        run: npx --yes firebase-tools deploy --only firestore:rules --project valvet-7efe4 --non-interactive
+        run: npx --yes firebase-tools deploy --only firestore:rules,firestore:indexes --project valvet-706ea --non-interactive
 
       - name: Deploy to Firebase Hosting
         if: steps.firebase-credential.outputs.available == 'true'
-        run: npx --yes firebase-tools deploy --only hosting --project valvet-7efe4 --non-interactive
+        run: npx --yes firebase-tools deploy --only hosting --project valvet-706ea --non-interactive
