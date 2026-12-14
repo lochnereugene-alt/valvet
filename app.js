@@ -1,3 +1,16 @@
+import {
+  addDoc,
+  collection,
+  doc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc
+} from "firebase/firestore";
+import { db } from "./src/firebase.js";
+
 (() => {
 "use strict";
 const $ = (selector, root=document) => root.querySelector(selector);
@@ -18,6 +31,8 @@ const state = {
   coins: storage.get("preview_coins", 120),
   conversations: storage.get("conversations", []),
   authenticated: false,
+  uid: null,
+  conversationId: null,
   currentCompanion: null,
   currentExperience: null
 };
@@ -53,7 +68,9 @@ function showPage(name) {
 }
 window.addEventListener("valvet:auth-state", (event) => {
   state.authenticated = Boolean(event.detail?.signedIn);
+  state.uid = event.detail?.uid || null;
   if (!state.authenticated) {
+    state.conversationId = null;
     $("#age-overlay").hidden = true;
     showPage("auth");
     return;
@@ -88,9 +105,11 @@ function renderConversations() {
     list.appendChild(row);
   });
 }
-function openChat(name, experience = null) {
+async function openChat(name, experience = null) {
   state.currentCompanion = name;
   state.currentExperience = experience;
+  const conversationId = name.toLowerCase().replace(/[^a-z0-9-]/g, "");
+  state.conversationId = conversationId;
   if (!state.conversations.includes(name)) {
     state.conversations.push(name);
     storage.set("conversations", state.conversations);
@@ -107,16 +126,47 @@ function openChat(name, experience = null) {
     ? "Adults-only fictional AI roleplay. Tone boundary: " + experience.boundary + ". Text-only preview; no live person or performer."
     : "This is a fictional AI conversation. You are chatting with AI, not a real person.";
   $("#chat-body").appendChild(intro);
+  renderConversations();
+  showPage("chat");
+
   const adultGreetings = {
     "Flirt & tease": "Welcome. I'm an AI character, and this is a fictional, adults-only roleplay. Shall we keep it playful and flirty?",
     "Strip-tease story": "Let's set the scene as a fictional, non-graphic story. You choose the mood and boundaries; we can pause or change direction any time.",
     "Romance & foreplay": "We can create a slow-burn romantic story with clear boundaries and mutual respect. What kind of atmosphere do you have in mind?"
   };
+
+  if (db && state.uid) {
+    try {
+      const conversationRef = doc(db, "users", state.uid, "conversations", conversationId);
+      await setDoc(conversationRef, {
+        companion: name,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      const messagesQuery = query(
+        collection(conversationRef, "messages"),
+        orderBy("createdAt", "asc"),
+        limit(100)
+      );
+      const snapshot = await getDocs(messagesQuery);
+      if (state.conversationId !== conversationId) return;
+      if (!snapshot.empty) {
+        snapshot.forEach((messageDoc) => {
+          const saved = messageDoc.data();
+          if (typeof saved.content === "string") {
+            addBubble(saved.role === "user" ? "user" : "ai", saved.content);
+          }
+        });
+        return;
+      }
+    } catch (error) {
+      console.warn("Valvet conversation history could not be loaded:", error);
+      toast("Conversation history could not be synced. You can still use this preview.");
+    }
+  }
+
   addBubble("ai", experience
     ? (adultGreetings[experience.label] || "Welcome to your fictional AI roleplay.")
     : (greetings[name] || "Hello! It's nice to meet you."));
-  renderConversations();
-  showPage("chat");
 }
 function startExperience(label) {
   if (!state.authenticated) {
@@ -150,6 +200,25 @@ function sendMessage(event) {
   updateCoins();
   addBubble("user", message);
   input.value = "";
+
+  const persistMessage = async (role, content) => {
+    if (!db || !state.uid || !state.conversationId) return;
+    try {
+      const conversationRef = doc(db, "users", state.uid, "conversations", state.conversationId);
+      await addDoc(collection(conversationRef, "messages"), {
+        role,
+        content,
+        createdAt: serverTimestamp()
+      });
+      await setDoc(conversationRef, { updatedAt: serverTimestamp() }, { merge: true });
+    } catch (error) {
+      console.warn("Valvet message could not be saved:", error);
+      toast("Message sent in preview, but cloud history could not be saved.");
+    }
+  };
+
+  await persistMessage("user", message);
+
   const replies = state.currentExperience
     ? [
         "We can keep the story within the boundary you selected. What mood should the next scene have?",
@@ -162,7 +231,11 @@ function sendMessage(event) {
         "I'm listening. Let's explore that idea together.",
         "That gives me a new angle to think about. What happens next?"
       ];
-  window.setTimeout(() => addBubble("ai", replies[Math.floor(Math.random() * replies.length)]), 450);
+  const reply = replies[Math.floor(Math.random() * replies.length)];
+  window.setTimeout(async () => {
+    addBubble("ai", reply);
+    await persistMessage("assistant", reply);
+  }, 450);
   toast("2 preview coins used. Sample reply only — no live AI is connected.");
 }
 function ageYes() {
