@@ -182,7 +182,7 @@ function startExperience(label) {
   const boundary = $("#adult-boundary").value;
   openChat(name, { label, boundary });
 }
-function sendMessage(event) {
+async function sendMessage(event) {
   event.preventDefault();
   if (!state.authenticated) {
     showPage("auth");
