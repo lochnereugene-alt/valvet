@@ -190,6 +190,9 @@ async function sendMessage(event) {
   input.value = "";
 
   const persistMessage = async (role, content) => {
+    // Firestore rules intentionally allow client-created user messages only.
+    // Assistant replies must come from a trusted server, never the browser.
+    if (role !== "user") return;
     if (!db || !state.uid || !state.conversationId) return;
     try {
       const conversationRef = doc(db, "users", state.uid, "conversations", state.conversationId);
