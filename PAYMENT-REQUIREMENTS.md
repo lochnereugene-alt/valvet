@@ -1,58 +1,65 @@
-# Valvet payment requirements (current direction — Standard Bank merchant route)
+# Valvet payment requirements — temporary Capitec EFT only
 
 These requirements govern every customer payment, coin top-up, and paid feature in Valvet.
 
-## Receiving account and merchant identity
+## Current approved temporary route
 
-- The proposed acquiring and settlement bank is Standard Bank. The merchant must apply for a Standard Bank business current account in the exact legal name of the CIPC-registered entity that owns and operates Valvet, then apply separately for Standard Bank eCommerce merchant acquiring/payment gateway facilities.
-- The legal entity name, CIPC registration number, directors, beneficial owners, tax details, business address, website ownership and bank-account holder must be disclosed accurately and consistently during onboarding.
-- Do not describe Bothas Payment Technologies as a registered company unless CIPC confirms that it is registered. If the application is made through an existing company, identify the exact registered company as the legal merchant and disclose any trading name accurately.
-- A business bank account alone does not provide card acquiring, gateway/API access, or permission to process customer payments. Obtain written Standard Bank merchant approval for Valvet's exact business model and confirm settlement into the nominated business account.
-- Do not put bank account numbers, online banking credentials, OTPs, API secrets, merchant passwords or private payment credentials in browser code, public repository files, chat messages or customer-facing pages.
-- Add verified receiving-account details only through a protected server-side configuration process after the bank has approved the merchant.
+The owner has confirmed that Capitec EFT to their temporary personal account is approved for VALVET payments, **EFT only**. This is a temporary manual-reconciliation arrangement, not a card gateway or instant payment integration.
 
-## Required customer payment experience
+- Receiving bank: Capitec.
+- Account holder: EUGENE BOTHA.
+- Account type: Savings.
+- Branch code: 470010.
+- The account number is intentionally not stored in this repository, browser code, build variables, logs, or public documentation. Add it only to protected server-side Netlify environment configuration.
+- Do not offer card payments, Google Pay, Paystack, instant EFT, debit orders, subscriptions, or any other method under this temporary arrangement.
+- Do not claim that Standard Bank eCommerce is connected. A future Standard Bank merchant gateway remains a separate option requiring its own written approval and implementation.
 
-- Offer only payment methods that Standard Bank has approved for this merchant and the customer's country/currency.
-- International cards or other cross-border payment methods may be offered only if Standard Bank explicitly supports them, approves Valvet's exact business model and target markets, and states the authorisation and settlement timing.
-- Do not label an ordinary EFT, SWIFT transfer, delayed bank transfer, payment screenshot, pending transaction or unverified redirect as an instant paid transaction.
-- Clearly display which payment methods are available to each customer based on country, currency and eligibility.
+## Customer EFT flow
 
-## Authorisation is not settlement
+1. A signed-in customer selects a coin pack from the server-controlled catalogue.
+2. A trusted server endpoint validates the Firebase ID token and creates a pending order with a unique, high-entropy VALVET payment reference, fixed amount, coin quantity, customer UID, creation time and expiry.
+3. The server returns the EFT instructions over HTTPS only after the order is created. Receiving-account details must come from protected server-side environment variables, never from Vite/build-time variables or frontend source.
+4. The customer makes an EFT using the exact unique reference. A customer clicking “I have paid”, uploading proof, or sending a screenshot changes the order to a customer-claimed/pending-review state only.
+5. The owner independently checks the Capitec account transaction record and matches the exact amount and reference.
+6. Only an authorized server-side/manual approval process may mark the order paid and credit coins. The credit must be atomic, idempotent and recorded in an immutable ledger. Duplicate approval must never credit twice.
+7. Underpayments, overpayments, unmatched deposits, expired orders, reversals and refunds remain on hold for manual handling. Do not automatically grant coins for a partial or ambiguous payment.
 
-- An immediate payment authorisation does not automatically mean proceeds are immediately available in the business bank account.
-- Obtain written terms stating settlement schedule, cut-off times, weekends/public-holiday treatment, reserves/holds, refunds/chargebacks, fees, minimum payout thresholds and the settlement account.
-- Do not guarantee same-minute or same-day availability unless Standard Bank confirms that exact arrangement in writing.
+## Non-negotiable security controls
 
-## Business-model approval
+- Never credit coins from a bank email, screenshot, customer claim, redirect, client-side status, or unverified webhook.
+- The existing bank-email webhook is candidate-only: it may record a deposit candidate for investigation, but must never approve an order or alter a wallet.
+- Firestore clients must not create or update EFT orders, ledger entries, wallet balances, bank-deposit candidates or webhook replay tokens.
+- Never trust amount, coin quantity, UID, reference or payment status supplied by the browser. Derive them server-side.
+- Use Firebase Admin on the server to validate ID tokens and perform order writes. Never expose Firebase service-account credentials.
+- Keep account details and all secrets server-side. Do not commit them to GitHub, expose them in the browser bundle, or paste credentials into chat.
+- If server configuration is missing, fail closed and keep checkout unavailable.
+- Do not create a public admin approval endpoint. Manual approval requires a real server-verified administrator identity/authorization mechanism. Until one exists, review the bank statement and keep orders pending; do not expose a client-side shortcut to credit coins.
 
-- Disclose Valvet accurately during merchant onboarding: an 18+ web app for fictional AI companions, with text-based roleplay and proposed one-time virtual coin purchases. Explain all actual features and content, including any adult-oriented material; do not disguise, misclassify or omit the nature of the service.
-- Obtain written confirmation that Standard Bank permits this exact business category and content before taking live payments. Approval of card processing or a gateway does not itself approve Valvet's business category.
-- Ask Standard Bank to confirm whether it supports the relevant digital-content category, virtual coin purchases, recurring or one-time billing (Valvet currently intends one-time purchases), refunds and cross-border customers.
-- South African merchant approval does not automatically authorise acquiring or processing in every other country. Obtain country-by-country approval before international expansion.
+## Environment configuration required
 
-## Secure payment fulfilment
+Set these only in the Netlify site's protected environment settings, scoped to Functions:
 
-- Do not credit coins, unlock features or fulfil an order from a front-end redirect, client-side success message, bank screenshot, email or customer claim.
-- Verify final successful status server-side using Standard Bank's authenticated API and/or signed webhook. Verify webhook signatures, make fulfilment idempotent, and tie each payment to a unique order/reference.
-- Maintain a durable payment ledger and reconciliation record. Keep merchant credentials server-side only.
-- Implement refunds, duplicate notification handling, cancellations/expiry, fraud controls, customer support and reconciliation before enabling live payments.
-- Keep checkout disabled until merchant approval, production credentials, receiving-account settlement, refund handling and end-to-end payment verification have been tested.
+- `VALVET_EFT_BANK` = `Capitec`
+- `VALVET_EFT_ACCOUNT_HOLDER` = `EUGENE BOTHA`
+- `VALVET_EFT_ACCOUNT_NUMBER` = the confirmed receiving account number
+- `VALVET_EFT_ACCOUNT_TYPE` = `Savings`
+- `VALVET_EFT_BRANCH_CODE` = `470010`
 
-## Current known prototype status
+The environment update attempt through the connected Netlify account returned HTTP 403. Therefore these values have **not** been installed or verified in Netlify. Do not assume that setting exists.
 
-- The current Valvet wallet is a browser-preview display, not a monetary wallet.
-- The displayed R49, R199 and R449 coin packages are illustrative and require final approval.
-- Checkout and live payment processing are not connected.
-- No live AI model is connected; chat replies are samples.
-- No server-side payment verification or coin-crediting service is implemented.
-- Do not accept customer money or advertise the app as revenue-generating until these launch requirements are complete.
+## Future Standard Bank merchant gateway
 
-## Current payment route
+The future primary gateway may be Standard Bank eCommerce only after the correct legal merchant has a business account, separately approved merchant acquiring/API access, written acceptance of Valvet's exact 18+ fictional AI companion and virtual-coin business model, production credentials, settlement terms, refund/chargeback handling and successful end-to-end tests. A bank account alone is not a payment gateway.
 
-1. Open/confirm a Standard Bank business account in the correct legal merchant name.
-2. Apply separately for Standard Bank eCommerce merchant acquiring and gateway/API access.
-3. Obtain written approval for Valvet's exact 18+ AI companion and virtual-coin business model.
-4. Obtain technical documentation, test credentials, fee schedule, settlement terms and production approval.
-5. Implement server-side checkout creation, signed webhook/API verification, an auditable coin ledger, refunds and reconciliation.
-6. Complete end-to-end sandbox and low-value live tests before enabling customer checkout.
+## Current prototype and launch status
+
+- The wallet currently displays illustrative packs: 100 coins R49, 550 coins R199, and 1,500 coins R449.
+- Checkout buttons remain disabled. No EFT order-creation or verified coin-crediting flow is currently connected in the deployed app.
+- The existing bank-email webhook only creates candidate records; it does not credit wallets.
+- No secure server-verified administrator approval workflow is confirmed.
+- Chat replies are samples; no live AI model is connected.
+- The current Firebase GitHub Actions run can report a successful build while skipping Firebase deployment if its service-account secret is missing.
+- Recent Netlify production deploy attempts were skipped because account credit usage was exceeded. The current source changes are therefore not confirmed live.
+- The temporary EFT receiving arrangement is confirmed by the owner, but checkout must remain disabled until the server endpoint, protected environment variables, manual approval/ledger process, deployment and end-to-end tests are complete.
+
+**Do not advertise VALVET as a paid production service or accept customer money until all of those controls have passed.**
