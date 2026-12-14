@@ -2,53 +2,83 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId} {
-      allow create: if request.auth != null
-        && request.auth.uid == userId
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow create: if isOwner(uid)
         && request.resource.data.keys().hasOnly(['displayName', 'email', 'createdAt'])
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 80;
 
-      allow read: if request.auth != null
-        && request.auth.uid == userId;
+      allow read: if isOwner(uid);
 
-      allow update: if request.auth != null
-        && request.auth.uid == userId
+      allow update: if isOwner(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName'])
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 80;
 
       allow delete: if false;
 
-      // Each signed-in customer can access only their own conversation history.
       match /conversations/{conversationId} {
-        allow create, update: if request.auth != null
-          && request.auth.uid == userId
+        allow create, update: if isOwner(uid)
           && request.resource.data.keys().hasOnly(['companion', 'updatedAt'])
           && request.resource.data.companion is string
           && request.resource.data.companion.size() <= 40
           && request.resource.data.updatedAt is timestamp;
-        allow read: if request.auth != null && request.auth.uid == userId;
-        allow delete: if request.auth != null && request.auth.uid == userId;
+        allow read, delete: if isOwner(uid);
 
         match /messages/{messageId} {
-          allow read: if request.auth != null && request.auth.uid == userId;
-          allow create: if request.auth != null
-            && request.auth.uid == userId
+          allow read: if isOwner(uid);
+          // Customers may submit only user messages. Assistant messages are server-managed.
+          allow create: if isOwner(uid)
             && request.resource.data.keys().hasOnly(['role', 'content', 'createdAt'])
-            && request.resource.data.role in ['user', 'assistant']
+            && request.resource.data.role == 'user'
             && request.resource.data.content is string
             && request.resource.data.content.size() > 0
             && request.resource.data.content.size() <= 500
             && request.resource.data.createdAt is timestamp;
           allow update: if false;
-          allow delete: if request.auth != null && request.auth.uid == userId;
+          allow delete: if isOwner(uid);
         }
+      }
+
+      match /notifications/{notifId} {
+        allow read: if isOwner(uid);
+        allow create, delete: if false;
+        // Client may acknowledge an unread notification, but cannot edit its payload.
+        allow update: if isOwner(uid)
+          && resource.data.read == false
+          && request.resource.data.read == true
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['read', 'readAt']);
       }
     }
 
-    // Wallet, payment, balance, and admin collections remain server-only.
+    match /eft_orders/{orderRef} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    match /credits/{uid}/transactions/{txId} {
+      allow read: if isOwner(uid);
+      allow create, update, delete: if false;
+    }
+
+    match /bank_deposit_candidates/{candidateId} {
+      allow read, write: if false;
+    }
+
+    match /mailgun_tokens/{tokenId} {
+      allow read, write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
