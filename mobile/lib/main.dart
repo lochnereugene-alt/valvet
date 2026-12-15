@@ -124,7 +124,7 @@ class _AuthScreenState extends State<AuthScreen> {
           const SizedBox(height: 18),
           const Text('18+ only · Fictional AI characters · No real people', textAlign: TextAlign.center,
             style: TextStyle(color: Colors.white54, fontSize: 12)),
-        ])))));
+        ]))))));
 }
 
 class HomeScreen extends StatefulWidget {
@@ -166,7 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
     const SizedBox(height: 24),
     for (var i = 0; i < names.length; i++) Card(color: surface, child: ListTile(
       contentPadding: const EdgeInsets.all(16),
-      leading: CircleAvatar(backgroundColor: violet.withOpacity(.2), child: Text(names[i][0], style: const TextStyle(color: violet))),
+      leading: CircleAvatar(backgroundColor: violet.withValues(alpha: .2), child: Text(names[i][0], style: const TextStyle(color: violet))),
       title: Text(names[i], style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Padding(padding: const EdgeInsets.only(top: 6), child: Text('${descriptions[i]}\nAI CHARACTER · FICTIONAL',
         style: const TextStyle(height: 1.5, color: Colors.white70))),
