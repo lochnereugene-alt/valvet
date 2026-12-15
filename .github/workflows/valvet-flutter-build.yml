@@ -1,5 +1,10 @@
 name: VALVET Flutter multiplatform builds
 on:
+  push:
+    branches: [flutter-multiplatform]
+    paths:
+      - 'flutter_app/**'
+      - '.github/workflows/valvet-flutter-build.yml'
   workflow_dispatch:
     inputs:
       platforms:
@@ -23,6 +28,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - run: flutter create --org za.co --platforms=android,ios,windows,macos .
+        working-directory: flutter_app
       - run: flutter pub get
         working-directory: flutter_app
       - run: flutter analyze
