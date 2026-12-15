@@ -53,6 +53,11 @@ begin
   Result := '';
   if NeedsVCRedist then
   begin
+    if not ExtractTemporaryFile('vc_redist.x64.exe') then
+    begin
+      Result := 'VALVET could not extract the Microsoft Visual C++ runtime installer.';
+      Exit;
+    end;
     if not Exec(ExpandConstant('{tmp}\vc_redist.x64.exe'),
       '/install /quiet /norestart', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
       Result := 'VALVET could not start the Microsoft Visual C++ runtime installer. Please try again.'
