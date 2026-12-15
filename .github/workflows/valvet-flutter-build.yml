@@ -10,11 +10,11 @@ on:
       platforms:
         description: Build targets
         required: true
-        default: android
+        default: all
         type: choice
         options:
           - android
-          - desktop
+          - windows
           - apple
           - all
 permissions:
@@ -34,6 +34,8 @@ jobs:
         working-directory: flutter_app
       - run: flutter analyze --no-fatal-infos
         working-directory: flutter_app
+      - run: flutter test
+        working-directory: flutter_app
       - run: flutter build apk --release
         working-directory: flutter_app
       - uses: actions/upload-artifact@v4
@@ -41,7 +43,7 @@ jobs:
           name: valvet-android-apk
           path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
   windows:
-    if: github.event_name == 'push' || inputs.platforms == 'desktop' || inputs.platforms == 'all'
+    if: github.event_name == 'push' || inputs.platforms == 'windows' || inputs.platforms == 'all'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,13 +54,15 @@ jobs:
         working-directory: flutter_app
       - run: flutter pub get
         working-directory: flutter_app
+      - run: flutter test
+        working-directory: flutter_app
       - run: flutter build windows --release
         working-directory: flutter_app
       - uses: actions/upload-artifact@v4
         with:
           name: valvet-windows
           path: flutter_app/build/windows/x64/runner/Release/
-  macos:
+  apple:
     if: github.event_name == 'push' || inputs.platforms == 'apple' || inputs.platforms == 'all'
     runs-on: macos-latest
     steps:
@@ -66,9 +70,11 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter create --org za.co --platforms=macos .
+      - run: flutter create --org za.co --platforms=macos,ios .
         working-directory: flutter_app
       - run: flutter pub get
+        working-directory: flutter_app
+      - run: flutter test
         working-directory: flutter_app
       - run: flutter build macos --release
         working-directory: flutter_app
@@ -76,18 +82,6 @@ jobs:
         with:
           name: valvet-macos
           path: flutter_app/build/macos/Build/Products/Release/
-  ios:
-    if: github.event_name == 'push' || inputs.platforms == 'apple' || inputs.platforms == 'all'
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-      - run: flutter create --org za.co --platforms=ios .
-        working-directory: flutter_app
-      - run: flutter pub get
-        working-directory: flutter_app
       - run: flutter build ios --release --no-codesign
         working-directory: flutter_app
       - uses: actions/upload-artifact@v4
