@@ -31,30 +31,48 @@ class AgeGate extends StatefulWidget {
 class _AgeGateState extends State<AgeGate> {
   bool accepted = false;
   @override
-  Widget build(BuildContext context) => Scaffold(body: Center(child: ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 480),
-    child: Padding(padding: const EdgeInsets.all(28), child: Column(
-      mainAxisAlignment: MainAxisAlignment.center, children: [
-        const Icon(Icons.favorite, color: pink, size: 58),
-        const SizedBox(height: 16),
-        const Text('VALVET', style: TextStyle(fontSize: 36, letterSpacing: 7, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 12),
-        const Text('A world of fictional AI companions', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
-        const SizedBox(height: 32),
-        const Text('Adults only (18+)', style: TextStyle(fontSize: 22, color: gold, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        const Text('This prototype features fictional AI characters and text-only, non-graphic interactions. It is not a service for meeting real people.', textAlign: TextAlign.center),
-        const SizedBox(height: 20),
-        CheckboxListTile(value: accepted, onChanged: (v) => setState(() => accepted = v ?? false),
-          title: const Text('I confirm that I am 18 years or older.'), controlAffinity: ListTileControlAffinity.leading, contentPadding: EdgeInsets.zero),
-        const SizedBox(height: 12),
-        FilledButton(onPressed: accepted ? () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomeShell())) : null,
-          child: const SizedBox(width: double.infinity, child: Center(child: Text('Continue')))),
-        const SizedBox(height: 12),
-        const Text('Age self-confirmation is not independent age verification.', style: TextStyle(fontSize: 11, color: Colors.white54), textAlign: TextAlign.center),
-      ],
-    )),
-  )));
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.favorite, color: pink, size: 58),
+                const SizedBox(height: 16),
+                const Text('VALVET', style: TextStyle(fontSize: 36, letterSpacing: 7, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 12),
+                const Text('A world of fictional AI companions', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
+                const SizedBox(height: 32),
+                const Text('Adults only (18+)', style: TextStyle(fontSize: 22, color: gold, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 12),
+                const Text('This prototype features fictional AI characters and text-only, non-graphic interactions. It is not a service for meeting real people.', textAlign: TextAlign.center),
+                const SizedBox(height: 20),
+                CheckboxListTile(
+                  value: accepted,
+                  onChanged: (v) => setState(() => accepted = v ?? false),
+                  title: const Text('I confirm that I am 18 years or older.'),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: accepted ? () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomeShell())) : null,
+                  child: const SizedBox(width: double.infinity, child: Center(child: Text('Continue'))),
+                ),
+                const SizedBox(height: 12),
+                const Text('Age self-confirmation is not independent age verification.', style: TextStyle(fontSize: 11, color: Colors.white54), textAlign: TextAlign.center),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class Companion {
