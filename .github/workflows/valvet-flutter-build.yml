@@ -83,10 +83,25 @@ jobs:
         working-directory: flutter_app
       - run: flutter build windows --release
         working-directory: flutter_app
+      - name: Download Microsoft Visual C++ runtime
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path installer-output | Out-Null
+          Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/vc_redist.x64.exe" -OutFile "$env:RUNNER_TEMP\\vc_redist.x64.exe"
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Build VALVET Windows installer with bundled runtime
+        shell: pwsh
+        run: |
+          $release = (Resolve-Path "flutter_app/build/windows/x64/runner/Release").Path
+          $runtime = (Resolve-Path "$env:RUNNER_TEMP/vc_redist.x64.exe").Path
+          $output = (Resolve-Path "installer-output").Path
+          iscc "/DReleaseDir=$release" "/DVCRedistPath=$runtime" "/DOutputDir=$output" "flutter_app/installer/valvet-windows.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed: $LASTEXITCODE" }
       - uses: actions/upload-artifact@v4
         with:
-          name: valvet-windows
-          path: flutter_app/build/windows/x64/runner/Release/
+          name: valvet-windows-installer
+          path: installer-output/VALVET-Setup-x64.exe
   apple:
     if: github.event_name == 'push' || inputs.platforms == 'apple' || inputs.platforms == 'all'
     runs-on: macos-latest
