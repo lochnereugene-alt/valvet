@@ -35,6 +35,20 @@ jobs:
       # Flutter stable may report upstream deprecation infos; keep warnings/errors fatal.
       - name: Analyze Flutter app
         run: flutter analyze --no-fatal-infos
+      - name: Validate Firebase release configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          for key in VALVET_FIREBASE_API_KEY VALVET_FIREBASE_APP_ID VALVET_FIREBASE_SENDER_ID; do
+            if [[ -z "${!key:-}" ]]; then
+              echo "::error::Required GitHub Actions secret $key is missing. Add the Firebase Android app credentials before building a functional release."
+              exit 1
+            fi
+          done
+        env:
+          VALVET_FIREBASE_API_KEY: ${{ secrets.VALVET_FIREBASE_API_KEY }}
+          VALVET_FIREBASE_APP_ID: ${{ secrets.VALVET_FIREBASE_APP_ID }}
+          VALVET_FIREBASE_SENDER_ID: ${{ secrets.VALVET_FIREBASE_SENDER_ID }}
       - name: Build release APK
         run: |
           flutter build apk --release \
