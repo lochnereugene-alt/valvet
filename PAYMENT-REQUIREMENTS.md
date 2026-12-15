@@ -1,16 +1,13 @@
-# Valvet payment requirements — temporary Capitec EFT only
+# VALVET payment requirements — temporary Standard Bank EFT only
 
 These requirements govern every customer payment, coin top-up, and paid feature in Valvet.
 
 ## Current approved temporary route
 
-The owner has confirmed that Capitec EFT to their temporary personal account is approved for VALVET payments, **EFT only**. This is a temporary manual-reconciliation arrangement, not a card gateway or instant payment integration.
+The owner has confirmed that Standard Bank has approved use of their personal Standard Bank account for VALVET payments, **EFT only**. This is a temporary manual-reconciliation arrangement, not a card gateway or instant payment integration.
 
-- Receiving bank: Capitec.
-- Account holder: EUGENE BOTHA.
-- Account type: Savings.
-- Branch code: 470010.
-- The account number is intentionally not stored in this repository, browser code, build variables, logs, or public documentation. Add it only to protected server-side Netlify environment configuration.
+- Receiving bank: Standard Bank.
+- The account number and other banking details are intentionally not stored in this repository, browser code, build variables, logs, or public documentation. If required for the approved EFT flow, add them only to protected server-side Netlify environment configuration after verifying the account details.
 - Do not offer card payments, Google Pay, Paystack, instant EFT, debit orders, subscriptions, or any other method under this temporary arrangement.
 - Do not claim that Standard Bank eCommerce is connected. A future Standard Bank merchant gateway remains a separate option requiring its own written approval and implementation.
 
@@ -20,7 +17,7 @@ The owner has confirmed that Capitec EFT to their temporary personal account is 
 2. A trusted server endpoint validates the Firebase ID token and creates a pending order with a unique, high-entropy VALVET payment reference, fixed amount, coin quantity, customer UID, creation time and expiry.
 3. The server returns the EFT instructions over HTTPS only after the order is created. Receiving-account details must come from protected server-side environment variables, never from Vite/build-time variables or frontend source.
 4. The customer makes an EFT using the exact unique reference. A customer clicking “I have paid”, uploading proof, or sending a screenshot changes the order to a customer-claimed/pending-review state only.
-5. The owner independently checks the Capitec account transaction record and matches the exact amount and reference.
+5. The owner independently checks the Standard Bank account transaction record and matches the exact amount and reference.
 6. Only an authorized server-side/manual approval process may mark the order paid and credit coins. The credit must be atomic, idempotent and recorded in an immutable ledger. Duplicate approval must never credit twice.
 7. Underpayments, overpayments, unmatched deposits, expired orders, reversals and refunds remain on hold for manual handling. Do not automatically grant coins for a partial or ambiguous payment.
 
@@ -39,17 +36,17 @@ The owner has confirmed that Capitec EFT to their temporary personal account is 
 
 Set these only in the Netlify site's protected environment settings, scoped to Functions:
 
-- `VALVET_EFT_BANK` = `Capitec`
-- `VALVET_EFT_ACCOUNT_HOLDER` = `EUGENE BOTHA`
-- `VALVET_EFT_ACCOUNT_NUMBER` = the confirmed receiving account number
-- `VALVET_EFT_ACCOUNT_TYPE` = `Savings`
-- `VALVET_EFT_BRANCH_CODE` = `470010`
+- `VALVET_EFT_BANK` = `Standard Bank`
+- `VALVET_EFT_ACCOUNT_HOLDER` = the verified account-holder name
+- `VALVET_EFT_ACCOUNT_NUMBER` = the verified receiving account number
+- `VALVET_EFT_ACCOUNT_TYPE` = the verified account type
+- `VALVET_EFT_BRANCH_CODE` = the verified branch code
 
 The environment update attempt through the connected Netlify account returned HTTP 403. Therefore these values have **not** been installed or verified in Netlify. Do not assume that setting exists.
 
 ## Future Standard Bank merchant gateway
 
-The future primary gateway may be Standard Bank eCommerce only after the correct legal merchant has a business account, separately approved merchant acquiring/API access, written acceptance of Valvet's exact 18+ fictional AI companion and virtual-coin business model, production credentials, settlement terms, refund/chargeback handling and successful end-to-end tests. A bank account alone is not a payment gateway.
+The future card-payment gateway may be Standard Bank eCommerce only after the bank separately approves merchant acquiring/API access, confirms acceptance of VALVET's exact business model (including fictional AI companion services and virtual coins), issues production credentials, confirms settlement and refund/chargeback terms, and successful end-to-end tests are completed. The existing personal-account EFT approval does not itself authorize card processing. A bank account alone is not a payment gateway.
 
 ## Current prototype and launch status
 
@@ -60,6 +57,6 @@ The future primary gateway may be Standard Bank eCommerce only after the correct
 - Chat replies are samples; no live AI model is connected.
 - The current Firebase GitHub Actions run can report a successful build while skipping Firebase deployment if its service-account secret is missing.
 - Recent Netlify production deploy attempts were skipped because account credit usage was exceeded. The current source changes are therefore not confirmed live.
-- The temporary EFT receiving arrangement is confirmed by the owner, but checkout must remain disabled until the server endpoint, protected environment variables, manual approval/ledger process, deployment and end-to-end tests are complete.
+- The temporary Standard Bank EFT receiving arrangement is confirmed by the owner, but checkout must remain disabled until the server endpoint, protected environment variables, manual approval/ledger process, deployment and end-to-end tests are complete.
 
 **Do not advertise VALVET as a paid production service or accept customer money until all of those controls have passed.**
