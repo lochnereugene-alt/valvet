@@ -13,7 +13,7 @@ This repository contains a product prototype and front-end foundation. It is **n
 - Simulated chat with sample replies (no live AI model is connected).
 - Adults-only, text-only, non-graphic roleplay previews.
 - Tone and boundary selector for adult roleplay.
-- Preview coin wallet and illustrative one-time coin packs. Temporary Capitec EFT-only payment route is documented, but checkout is not connected or enabled.
+- Preview coin wallet and illustrative one-time coin packs. Temporary Standard Bank personal-account EFT-only route is documented, but checkout is not connected or enabled.
 - Sign-in-first navigation and account screen.
 
 ## Functional status
@@ -58,7 +58,7 @@ The GitHub Actions workflow builds Valvet on pushes to `main`. It deploys only a
 1. Connect a real AI provider through a protected server-side endpoint. Keep provider keys out of browser code.
 2. Implement secure owner/admin roles using server-verified authorization.
 3. Build a server-controlled coin ledger with transaction history and fraud controls.
-4. Follow [PAYMENT-REQUIREMENTS.md](./PAYMENT-REQUIREMENTS.md): temporary Capitec EFT only, with protected server-side receiving details, unique order references, independent manual bank verification and idempotent server-side coin crediting. Standard Bank merchant acquiring is deferred. Keep checkout disabled until the complete flow is implemented and tested.
+4. Follow [PAYMENT-REQUIREMENTS.md](./PAYMENT-REQUIREMENTS.md): temporary Standard Bank EFT only, with protected server-side receiving details, unique order references, independent manual bank verification and idempotent server-side coin crediting. Standard Bank merchant acquiring is deferred. Keep checkout disabled until the complete flow is implemented and tested.
 5. Add independent age assurance appropriate to target markets, consent/boundary controls, reporting, blocking, moderation, published privacy policy, terms, refunds and legal review.
 6. Define retention, deletion, access controls and backup procedures for private customer data.
 7. Test security and reliability before accepting customers or payments.
