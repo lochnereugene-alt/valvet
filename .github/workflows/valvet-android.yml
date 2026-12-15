@@ -1,0 +1,48 @@
+name: Build VALVET Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/valvet-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android project
+        run: flutter create . --platforms=android --org=za.co --project-name=valvet
+      - run: flutter pub get
+      - run: flutter analyze
+      - name: Build release APK
+        run: |
+          flutter build apk --release \
+            --dart-define=FIREBASE_API_KEY="$VALVET_FIREBASE_API_KEY" \
+            --dart-define=FIREBASE_APP_ID="$VALVET_FIREBASE_APP_ID" \
+            --dart-define=FIREBASE_SENDER_ID="$VALVET_FIREBASE_SENDER_ID"
+        env:
+          VALVET_FIREBASE_API_KEY: ${{ secrets.VALVET_FIREBASE_API_KEY }}
+          VALVET_FIREBASE_APP_ID: ${{ secrets.VALVET_FIREBASE_APP_ID }}
+          VALVET_FIREBASE_SENDER_ID: ${{ secrets.VALVET_FIREBASE_SENDER_ID }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valvet-android-release
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
