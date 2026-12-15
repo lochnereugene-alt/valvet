@@ -60,6 +60,13 @@ jobs:
         with:
           name: valvet-android-apk
           path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
+      - name: Build Android App Bundle (preflight only)
+        run: flutter build appbundle --release
+        working-directory: flutter_app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valvet-google-play-aab-preflight
+          path: flutter_app/build/app/outputs/bundle/release/app-release.aab
   windows:
     if: github.event_name == 'push' || inputs.platforms == 'windows' || inputs.platforms == 'all'
     runs-on: windows-latest
