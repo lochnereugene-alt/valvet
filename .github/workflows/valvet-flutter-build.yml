@@ -21,7 +21,7 @@ permissions:
   contents: read
 jobs:
   android:
-    if: inputs.platforms == 'android' || inputs.platforms == 'all'
+    if: github.event_name == 'push' || inputs.platforms == 'android' || inputs.platforms == 'all'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +41,7 @@ jobs:
           name: valvet-android-apk
           path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
   windows:
-    if: inputs.platforms == 'desktop' || inputs.platforms == 'all'
+    if: github.event_name == 'push' || inputs.platforms == 'desktop' || inputs.platforms == 'all'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,7 +57,7 @@ jobs:
           name: valvet-windows
           path: flutter_app/build/windows/x64/runner/Release/
   macos:
-    if: inputs.platforms == 'apple' || inputs.platforms == 'all'
+    if: github.event_name == 'push' || inputs.platforms == 'apple' || inputs.platforms == 'all'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
