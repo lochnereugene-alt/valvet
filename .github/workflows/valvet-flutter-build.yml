@@ -1,0 +1,83 @@
+name: VALVET Flutter multiplatform builds
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: Build targets
+        required: true
+        default: android
+        type: choice
+        options:
+          - android
+          - desktop
+          - apple
+          - all
+permissions:
+  contents: read
+jobs:
+  android:
+    if: inputs.platforms == 'android' || inputs.platforms == 'all'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+        working-directory: flutter_app
+      - run: flutter analyze
+        working-directory: flutter_app
+      - run: flutter build apk --release
+        working-directory: flutter_app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valvet-android-apk
+          path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
+  windows:
+    if: inputs.platforms == 'desktop' || inputs.platforms == 'all'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+        working-directory: flutter_app
+      - run: flutter build windows --release
+        working-directory: flutter_app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valvet-windows
+          path: flutter_app/build/windows/x64/runner/Release/
+  macos:
+    if: inputs.platforms == 'apple' || inputs.platforms == 'all'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+        working-directory: flutter_app
+      - run: flutter build macos --release
+        working-directory: flutter_app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valvet-macos
+          path: flutter_app/build/macos/Build/Products/Release/
+  ios:
+    if: inputs.platforms == 'apple' || inputs.platforms == 'all'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+        working-directory: flutter_app
+      - run: flutter build ios --release --no-codesign
+        working-directory: flutter_app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valvet-ios-unsigned
+          path: flutter_app/build/ios/iphoneos/Runner.app/
