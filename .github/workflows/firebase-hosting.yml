@@ -36,18 +36,32 @@ jobs:
       - name: Build VALVET
         run: npm run build
 
-      - name: Check Firebase deployment credential
-        id: firebase-credential
+      - name: Validate production Firebase configuration
         shell: bash
         run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Build passed, but Firebase deployment was skipped because FIREBASE_SERVICE_ACCOUNT_VALVET_706EA is not configured."
-            echo "### Firebase deployment not performed" >> "$GITHUB_STEP_SUMMARY"
-            echo "The Vite build completed, but Hosting and Firestore rules/indexes were **not deployed** because the Firebase service-account secret is missing." >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          required=(VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_STORAGE_BUCKET VITE_FIREBASE_MESSAGING_SENDER_ID VITE_FIREBASE_APP_ID FIREBASE_SERVICE_ACCOUNT)
+          for key in "${required[@]}"; do
+            if [[ -z "${!key:-}" ]]; then
+              echo "::error::Required GitHub configuration $key is missing. Add it before deploying VALVET."
+              exit 1
+            fi
+          done
+          if [[ "$VITE_FIREBASE_PROJECT_ID" != "valvet-706ea" ]]; then
+            echo "::error::VITE_FIREBASE_PROJECT_ID must be valvet-706ea for this repository."
+            exit 1
           fi
+
+      - name: Authenticate Firebase CLI
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_VALVET_706EA }}
+
+      - name: Deploy Firestore rules and indexes
+        run: npx --yes firebase-tools deploy --only firestore:rules,firestore:indexes --project valvet-706ea --non-interactive
+
+      - name: Deploy to Firebase Hosting
+        run: npx --yes firebase-tools deploy --only hosting --project valvet-706ea --non-interactive          fi
 
       - name: Authenticate Firebase CLI
         if: steps.firebase-credential.outputs.available == 'true'
