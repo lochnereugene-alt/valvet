@@ -28,6 +28,14 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('flutter_app/android/**/*.gradle*', 'flutter_app/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       - run: flutter create --org za.co --platforms=android,ios,windows,macos .
         working-directory: flutter_app
       - run: flutter pub get
@@ -36,7 +44,17 @@ jobs:
         working-directory: flutter_app
       - run: flutter test
         working-directory: flutter_app
-      - run: flutter build apk --release
+      - name: Build Android APK with network retry
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            flutter build apk --release && exit 0
+            if [ "$attempt" -lt 3 ]; then
+              echo "Android dependency download failed; retrying in 30 seconds (attempt $attempt/3)"
+              sleep 30
+            fi
+          done
+          exit 1
         working-directory: flutter_app
       - uses: actions/upload-artifact@v4
         with:
