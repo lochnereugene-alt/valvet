@@ -48,6 +48,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - run: flutter create --org za.co --platforms=windows .
+        working-directory: flutter_app
       - run: flutter pub get
         working-directory: flutter_app
       - run: flutter build windows --release
@@ -64,6 +66,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - run: flutter create --org za.co --platforms=macos .
+        working-directory: flutter_app
       - run: flutter pub get
         working-directory: flutter_app
       - run: flutter build macos --release
@@ -80,6 +84,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - run: flutter create --org za.co --platforms=ios .
+        working-directory: flutter_app
       - run: flutter pub get
         working-directory: flutter_app
       - run: flutter build ios --release --no-codesign
