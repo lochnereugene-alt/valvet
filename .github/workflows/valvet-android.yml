@@ -29,6 +29,9 @@ jobs:
       - name: Generate Android project
         run: flutter create . --platforms=android --org=za.co --project-name=valvet
       - run: flutter pub get
+      # Flutter's generated smoke test targets its template app, not VALVET.
+      - name: Remove generated template test
+        run: rm -f test/widget_test.dart
       - run: flutter analyze
       - name: Build release APK
         run: |
