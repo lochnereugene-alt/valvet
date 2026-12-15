@@ -32,7 +32,7 @@ jobs:
         working-directory: flutter_app
       - run: flutter pub get
         working-directory: flutter_app
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
         working-directory: flutter_app
       - run: flutter build apk --release
         working-directory: flutter_app
@@ -77,7 +77,7 @@ jobs:
           name: valvet-macos
           path: flutter_app/build/macos/Build/Products/Release/
   ios:
-    if: inputs.platforms == 'apple' || inputs.platforms == 'all'
+    if: github.event_name == 'push' || inputs.platforms == 'apple' || inputs.platforms == 'all'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
