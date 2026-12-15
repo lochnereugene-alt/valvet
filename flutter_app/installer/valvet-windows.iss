@@ -4,7 +4,7 @@
 #define MyAppExeName "valvet.exe"
 
 [Setup]
-AppId={{B2D4D56A-91B8-4E3A-8A21-VALVET000001}
+AppId={{B2D4D56A-91B8-4E3A-8A21-1A2B3C4D5E6F}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
@@ -24,7 +24,7 @@ RestartApplications=no
 
 [Files]
 Source: "{#ReleaseDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#VCRedistPath}"; DestName: "vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
+Source: "{#VCRedistPath}"; DestName: "vc_redist.x64.exe"; Flags: dontcopy
 
 [Icons]
 Name: "{group}\VALVET"; Filename: "{app}\{#MyAppExeName}"
