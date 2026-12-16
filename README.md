@@ -4,6 +4,12 @@ Valvet is an 18+ web-app prototype for fictional AI companions. Every companion 
 
 This repository contains a product prototype and front-end foundation. It is **not yet a finished commercial service**.
 
+## Standalone launch campaign page
+
+The separate promotional page is at [promo/index.html](./promo/index.html). It is intentionally isolated from the main application so it can be deployed independently later.
+
+To publish only this campaign page on a separate Netlify site, connect this repository and set the **Publish directory** to `promo`; no build command is required. Do not change the main app's root publish settings when deploying the campaign page. The page links to the approved PayPal checkout URL, but it does not verify payments, issue membership codes, credit coins, or activate accounts. Those actions require a tested server-side payment workflow.
+
 ## Current prototype
 
 - Responsive interface for desktop and mobile.
