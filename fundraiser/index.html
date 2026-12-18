@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171126">
+<meta name="description" content="A personal family fundraiser. Every contribution helps us work towards stability and a fresh start.">
+<title>A Little Help, A Fresh Start</title>
+<style>
+:root{color-scheme:dark;--bg:#171126;--panel:#241b35;--ink:#fffafc;--muted:#cfc4d8;--accent:#efb5d0;--gold:#f1d7a5;--line:#ffffff24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#633c6955,transparent 38%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(900px,calc(100% - 32px));margin:auto}.top{padding:26px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:center}.brand{font-weight:800;letter-spacing:.08em}.tag{color:var(--gold);font-size:12px;letter-spacing:.12em;text-transform:uppercase}.hero{padding:72px 0 36px;text-align:center}.eyebrow{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:700}.hero h1{font:500 clamp(42px,8vw,68px)/1.04 Georgia,serif;margin:18px 0}.hero h1 em{color:var(--accent)}.lead{max-width:660px;margin:0 auto;color:var(--muted);font-size:18px}.panel{background:linear-gradient(145deg,#ffffff10,#ffffff05);border:1px solid var(--line);border-radius:24px;padding:30px;margin:26px 0}.panel h2{font:500 30px Georgia,serif;margin:0 0 12px}.panel p{color:var(--muted)}.progress-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700}.track{height:13px;background:#ffffff1a;border-radius:99px;overflow:hidden;margin:15px 0 8px}.fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:99px}.small{font-size:12px;color:var(--muted)}.donate{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(100deg,var(--gold),var(--accent));color:#24152b;text-decoration:none;font-weight:800;padding:15px 28px;border-radius:99px;margin:10px 0}.donate:hover{filter:brightness(1.06)}.center{text-align:center}.lang{display:flex;gap:10px;justify-content:center;margin:20px 0}.lang button{border:1px solid var(--line);background:#ffffff0b;color:var(--ink);padding:9px 17px;border-radius:99px;cursor:pointer}.lang button[aria-pressed=true]{background:#ffffff20;border-color:var(--accent)}.hidden{display:none}.footer{border-top:1px solid var(--line);padding:24px 0 38px;color:var(--muted);font-size:13px;text-align:center}.footer a{color:var(--accent)}.notice{border-left:3px solid var(--gold);padding:12px 16px;background:#ffffff08;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header class="top wrap"><div class="brand">A FRESH START</div><div class="tag">Personal family fundraiser</div></header>
+<main class="wrap">
+<div class="lang" aria-label="Choose language"><button id="enBtn" aria-pressed="true" type="button">English</button><button id="afBtn" aria-pressed="false" type="button">Afrikaans</button></div>
+<section class="hero" id="english">
+<div class="eyebrow">A little kindness can go a long way</div>
+<h1>A little help.<br><em>A fresh start.</em></h1>
+<p class="lead">We are asking for a helping hand as we work towards stability and a fresh start for our family. If you are able to contribute, any amount — large or small — will make a difference. If you cannot donate, sharing this page would mean a great deal.</p>
+<div class="center"><a class="donate" href="https://www.paypal.com/ncp/payment/QEW5E4VVAZ4F4" target="_blank" rel="noopener noreferrer">Make a contribution via PayPal ↗</a></div>
+<div class="panel"><div class="progress-head"><span>Fundraising goal</span><span>R100,000</span></div><div class="progress-head"><span>Recorded so far</span><span>R0</span></div><div class="track" role="progressbar" aria-label="Fundraising progress" aria-valuemin="0" aria-valuemax="100000" aria-valuenow="0"><div class="fill"></div></div><div class="small">The progress display starts at R0 and will only be updated when contributions have been confirmed.</div></div>
+</section>
+<section class="panel" id="afrikaanse" hidden>
+<div class="eyebrow">Elke bietjie hulp maak saak</div>
+<h2>'n Bietjie hulp. 'n Nuwe begin.</h2>
+<p>Ons vra nederig vir 'n helpende hand terwyl ons werk om weer stabiliteit en 'n nuwe begin vir ons gesin te bou. As jy kan bydra, sal enige bedrag — groot of klein — vir ons baie beteken. As jy nie kan skenk nie, sal dit ook baie help as jy hierdie bladsy met ander deel.</p>
+<div class="center"><a class="donate" href="https://www.paypal.com/ncp/payment/QEW5E4VVAZ4F4" target="_blank" rel="noopener noreferrer">Maak 'n bydrae via PayPal ↗</a></div>
+<div class="panel"><div class="progress-head"><span>Fondsinsamelingsdoel</span><span>R100 000</span></div><div class="progress-head"><span>Tot dusver aangeteken</span><span>R0</span></div><div class="track" role="progressbar" aria-label="Fondsinsamelingsvordering" aria-valuemin="0" aria-valuemax="100000" aria-valuenow="0"><div class="fill"></div></div><div class="small">Die vordering begin by R0 en sal slegs opgedateer word wanneer bydraes bevestig is.</div></div>
+</section>
+<section class="panel">
+<h2 id="thanksTitle">Thank you for taking the time to read our story.</h2>
+<p id="thanksText">Your kindness, encouragement and willingness to share this page are sincerely appreciated.</p>
+<p class="notice" id="disclosure">Donations are voluntary contributions towards family support. PayPal processes payments on its own secure page. This website does not confirm receipt of a payment automatically.</p>
+<div class="center"><p class="small">Questions or offers of practical help?</p><a href="mailto:bothaeugene007@gmail.com">bothaeugene007@gmail.com</a></div>
+</section>
+</main>
+<footer class="footer wrap">Made with gratitude · Thank you for helping us share hope.</footer>
+<script>
+const en=document.getElementById('english'),af=document.getElementById('afrikaanse'),enBtn=document.getElementById('enBtn'),afBtn=document.getElementById('afBtn');
+function language(which){const isAf=which==='af';en.hidden=isAf;af.hidden=!isAf;enBtn.setAttribute('aria-pressed',String(!isAf));afBtn.setAttribute('aria-pressed',String(isAf));document.documentElement.lang=isAf?'af':'en';document.getElementById('thanksTitle').textContent=isAf?'Dankie dat jy die tyd geneem het om ons storie te lees.':'Thank you for taking the time to read our story.';document.getElementById('thanksText').textContent=isAf?'Jou vriendelikheid, aanmoediging en bereidwilligheid om hierdie bladsy te deel, word opreg waardeer.':'Your kindness, encouragement and willingness to share this page are sincerely appreciated.';document.getElementById('disclosure').textContent=isAf?'Skenkings is vrywillige bydraes ter ondersteuning van die gesin. PayPal verwerk betalings op sy eie veilige bladsy. Hierdie webwerf bevestig nie outomaties dat ’n betaling ontvang is nie.':'Donations are voluntary contributions towards family support. PayPal processes payments on its own secure page. This website does not confirm receipt of a payment automatically.';}
+enBtn.addEventListener('click',()=>language('en'));afBtn.addEventListener('click',()=>language('af'));
+</script>
+</body>
+</html>
