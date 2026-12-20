@@ -123,6 +123,8 @@ async function openChat(name, experience = null) {
         .select("id")
         .eq("user_id", state.uid)
         .eq("companion_key", name)
+        .order("updated_at", { ascending: false })
+        .limit(1)
         .maybeSingle();
       if (error) throw error;
       if (!conversation) {
