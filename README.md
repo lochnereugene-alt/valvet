@@ -13,8 +13,8 @@ To publish only this campaign page on a separate Netlify site, connect this repo
 ## Current prototype
 
 - Responsive interface for desktop and mobile.
-- Sign-up, sign-in, password-reset and sign-out screens connected to Firebase Authentication.
-- Firestore profile integration for each signed-in customer's own `users/{uid}` document.
+- Sign-up, sign-in, password-reset and sign-out screens connected to Supabase Auth.
+- Supabase profile, conversation and user-message storage protected by Row Level Security.
 - Fictional AI companion discovery and profile cards.
 - Simulated chat with sample replies (no live AI model is connected).
 - Adults-only, text-only, non-graphic roleplay previews.
@@ -27,7 +27,7 @@ To publish only this campaign page on a separate Netlify site, connect this repo
 | Area | Current status |
 |---|---|
 | Front-end and navigation | Prototype implemented |
-| Firebase sign-up/sign-in | Integrated; Email/Password provider enabled; email verification required in current source |
+| Supabase sign-up/sign-in | Integrated; Email/Password provider enabled; email verification required in current source |
 | Firestore profile | Code writes `users/{uid}`; requires `firestore.rules` to be published |
 | Chat | Sample replies only; no live AI model |
 | Conversation history | Signed-in users' messages are stored in their own Firestore conversation documents; AI replies remain sample replies |
@@ -57,7 +57,7 @@ PostHog EU browser analytics is integrated. To activate it, add the public proje
 
 See [FIREBASE-HOSTING.md](./FIREBASE-HOSTING.md) for the Firebase Hosting setup.
 
-The GitHub Actions workflow builds Valvet on pushes to `main`. It deploys only after the encrypted repository secret `FIREBASE_SERVICE_ACCOUNT_VALVET_706EA` is configured. The build-check can run before that secret is added. The current Netlify production deployment is marked Ready; that status confirms deployment, not payment or AI readiness.
+GitHub Actions builds the web application on pushes. Deployment remains a separate, gated step until the Supabase configuration is added to the hosting environment and the mobile client is migrated. The current Netlify production deployment is marked Ready; that status confirms deployment, not payment or AI readiness.
 
 ## Required before a commercial launch
 
