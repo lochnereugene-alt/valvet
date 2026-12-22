@@ -1,21 +1,31 @@
 # VALVET Android app
 
-Flutter Android client, separate from the existing web application.
+Flutter Android client using the same Supabase project as the web app.
 
 ## Build
+
+Install Flutter stable (Dart 3.9 or later), then run:
 
 ```bash
 flutter create . --platforms=android --org=za.co --project-name=valvet
 flutter pub get
 flutter analyze
 flutter build apk --release \
-  --dart-define=FIREBASE_API_KEY=YOUR_FIREBASE_WEB_API_KEY \
-  --dart-define=FIREBASE_APP_ID=YOUR_FIREBASE_APP_ID \
-  --dart-define=FIREBASE_SENDER_ID=YOUR_FIREBASE_MESSAGING_SENDER_ID
+  --dart-define=SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
 ```
 
-Application ID: `za.co.valvet`. Register an Android app with this exact package ID in Firebase project `valvet-706ea`.
+Application ID: `za.co.valvet`.
 
-Add GitHub Actions secrets `VALVET_FIREBASE_API_KEY`, `VALVET_FIREBASE_APP_ID`, and `VALVET_FIREBASE_SENDER_ID` to enable Firebase sign-in in the release APK. These are public Firebase client configuration values, not service-account credentials. Never add Firebase Admin keys, bank details, or payment secrets to the app.
+## GitHub Actions
 
-Current scope: Firebase email/password registration and login, 18+ self-attestation, discover screen and navigation shell. Messages are preview-only; wallet purchases are disabled until the server-side EFT order and independent payment-verification workflow is deployed and tested. No live AI chat or payments are enabled by this build.
+Add these **repository variables** (not secrets) under Settings → Secrets and variables → Actions → Variables:
+
+- `VALVET_SUPABASE_URL`: `https://rgstwxiivigedgbhhhed.supabase.co`
+- `VALVET_SUPABASE_PUBLISHABLE_KEY`: the project's public publishable key.
+
+The publishable key is designed for client applications. Row Level Security is the security boundary. Never put a Supabase secret/service-role key, AI-provider key, or payment secret in the APK or GitHub variables.
+
+## Current scope
+
+Supabase email/password sign-up, sign-in, password-reset email, session persistence, and an 18+ self-attestation screen. The discovery screen is a preview. Messages are not yet wired to the Supabase conversation tables; live AI and all payments remain disabled. Self-attestation is not independent age assurance and is not sufficient by itself for commercial launch.
