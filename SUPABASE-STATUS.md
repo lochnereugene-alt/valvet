@@ -4,33 +4,34 @@
 - Supabase project: `velvet-companions`
 - Project ref: `rgstwxiivigedgbhhhed`
 - Region: `sa-east-1`
-- Supabase is the sole intended authority for authentication, user data, authorization, AI server functions, wallet and payment records.
+- Supabase is the intended authority for authentication, user data, authorization, AI server functions, wallet and payment records.
 
 ## Implemented in this branch
-- Initial migration: `supabase/migrations/20261220170000_valvet_secure_core.sql`
-- Tables: `profiles`, `conversations`, `messages`, `coin_orders`, `wallet_transactions`.
+- Initial migration: `supabase/migrations/20261220170000_valvet_secure_core.sql`.
+- Core tables: `profiles`, `conversations`, `messages`, `coin_orders`, `wallet_transactions`.
 - Row Level Security enabled on all five tables.
-- Ten ownership/role policies installed.
+- Ten ownership and role policies installed.
 - Users can read their own data, update only their own basic profile, create their own conversations and user-authored messages, and create pending coin-order requests.
 - Clients cannot create assistant messages, change payment status, set order prices/coin amounts, or write wallet ledger entries.
-- Wallet ledger is append-only from the client perspective; payment verification and ledger credits require a trusted server-side Edge Function.
-- Web sign-up/sign-in/password reset and chat history code switched to Supabase Auth and Postgres.
-- Browser client reads only the Supabase URL and publishable key. No service-role key or provider secrets are used in browser code.
+- Web sign-up/sign-in/password reset and chat-history persistence use Supabase.
+- Flutter Android sign-up/sign-in, password-reset email and session persistence now use Supabase; Firebase mobile dependencies are removed from the app source.
+- Browser and Android clients use only the project URL and public publishable key. No service-role key or provider secrets are used in client code.
 
-## Verified on the connected Supabase project
+## Previously verified on the connected Supabase project
 - Migration applied successfully.
 - Five expected core tables found.
 - Ten RLS policies found.
 - RLS enabled on the core tables.
-- Security issue check completed with no findings reported at the time of this check.
+- Security issue check completed with no findings reported at the time of that check.
 
-## Still not production-ready
-1. Add the Supabase publishable key to the hosting environment as `VITE_SUPABASE_PUBLISHABLE_KEY`; the URL is `https://rgstwxiivigedgbhhhed.supabase.co`.
-2. Complete a clean install/build and browser sign-up, email confirmation, sign-in, profile, conversation and RLS negative tests.
-3. Migrate the Flutter Android client from Firebase to Supabase before shipping a new Android build.
-4. Remove obsolete Firebase source/configuration and Firebase deployment workflows after web and mobile cutover is verified.
-5. Add protected Edge Functions for real AI conversations, moderation and server-controlled wallet/payment processing.
-6. Keep coin checkout and all real-money payment flows disabled until payment verification, idempotency and ledger credit tests pass.
-7. Implement independent age assurance, moderation/reporting, privacy controls and legal review before public launch.
+## Remaining before a testable release
+1. Add `VITE_SUPABASE_PUBLISHABLE_KEY` to the Netlify environment for the web app.
+2. Add GitHub Actions repository variables `VALVET_SUPABASE_URL` and `VALVET_SUPABASE_PUBLISHABLE_KEY` for Android CI.
+3. Run clean web and Android builds, then test email sign-up, confirmation, sign-in, password reset and sign-out on real devices/browsers.
+4. Wire Android conversation/message screens to the existing Supabase tables and test RLS ownership boundaries.
+5. Remove obsolete Firebase source/configuration and legacy deployment docs only after the Supabase web and Android cutover is verified.
+6. Add protected Edge Functions for real AI conversations, moderation and server-controlled wallet/payment processing.
+7. Keep coin checkout and all real-money payment flows disabled until payment verification, idempotency and ledger-credit tests pass.
+8. Implement independent age assurance, moderation/reporting, privacy controls and legal review before public launch.
 
-This branch is a staged migration. It must be reviewed and tested before merging. Do not advertise the current app as having live AI or working payments.
+This is still a staged migration, not a finished commercial service. Do not advertise live AI or working payments.
