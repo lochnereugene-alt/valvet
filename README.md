@@ -1,72 +1,99 @@
-# Valvet
+# VALVET
 
-Valvet is an 18+ web-app prototype for fictional AI companions. Every companion is an AI character; the current experience does not use live human performers or real-person profiles.
+VALVET is an 18+ prototype for fictional AI companions. Every companion is an AI character; the current experience does not use live human performers or real-person profiles.
 
-This repository contains a product prototype and front-end foundation. It is **not yet a finished commercial service**.
+This repository contains a product prototype and staged Supabase migration. It is **not yet a finished commercial service**.
 
-## Standalone launch campaign page
+## Applications
 
-The separate promotional page is at [promo/index.html](./promo/index.html). It is intentionally isolated from the main application so it can be deployed independently later.
+- Web client: responsive Vite application in the repository root.
+- Android client: Flutter application in `mobile/`.
+- Backend: Supabase project `rgstwxiivigedgbhhhed` in `sa-east-1`.
 
-To publish only this campaign page on a separate Netlify site, connect this repository and set the **Publish directory** to `promo`; no build command is required. Do not change the main app's root publish settings when deploying the campaign page. The page links to the approved PayPal checkout URL, but it does not verify payments, issue membership codes, credit coins, or activate accounts. Those actions require a tested server-side payment workflow.
+Both web and Android authentication are being moved to Supabase. Browser and mobile clients must use only the public publishable key; never put a Supabase secret/service-role key, AI key or payment secret in client code.
 
 ## Current prototype
 
-- Responsive interface for desktop and mobile.
-- Sign-up, sign-in, password-reset and sign-out screens connected to Supabase Auth.
-- Supabase profile, conversation and user-message storage protected by Row Level Security.
+- Sign-up, sign-in, password-reset and sign-out.
+- Supabase Auth and Row Level Security for account data.
 - Fictional AI companion discovery and profile cards.
-- Simulated chat with sample replies (no live AI model is connected).
+- Simulated chat with sample replies only; no live AI model is connected.
 - Adults-only, text-only, non-graphic roleplay previews.
-- Tone and boundary selector for adult roleplay.
-- Preview coin wallet and illustrative one-time coin packs. Temporary Standard Bank personal-account EFT-only route is documented, but checkout is not connected or enabled.
-- Sign-in-first navigation and account screen.
+- Preview coin wallet and illustrative one-time coin packs; checkout is disabled.
+- Sign-in-first navigation.
 
 ## Functional status
 
 | Area | Current status |
 |---|---|
-| Front-end and navigation | Prototype implemented |
-| Supabase sign-up/sign-in | Integrated; Email/Password provider enabled; email verification required in current source |
-| Firestore profile | Code writes `users/{uid}`; requires `firestore.rules` to be published |
-| Chat | Sample replies only; no live AI model |
-| Conversation history | Signed-in users' messages are stored in their own Firestore conversation documents; AI replies remain sample replies |
-| Coin wallet | Preview display only; not real value |
-| Payments | Temporary Capitec EFT-only route approved by owner; secure order flow and manual crediting are not implemented; do not take payments |
-| Owner/admin controls | Secure server-verified owner role not implemented |
-| Age assurance | Self-confirmation only; independent age assurance is still required for launch assessment |
+| Web front-end | Prototype implemented |
+| Web authentication | Supabase Auth integration in the migration branch; hosting publishable key still required |
+| Android authentication | Supabase Auth integration added in the migration branch; CI configuration and device testing remain |
+| Profile and conversation schema | Supabase migration created; RLS policies protect user-owned records |
+| Chat | Sample replies only; no live AI |
+| Conversation persistence | Web client stores user-authored messages in Supabase; Android chat persistence is not wired yet |
+| Wallet | Preview only; no real balance or transferable value |
+| Payments | Disabled; no checkout or coin crediting until a verified server-side PayPal workflow is implemented and tested |
+| Admin controls | Server-verified owner/admin roles not implemented |
+| Age assurance | Self-attestation only; independent age assurance is still required before commercial launch |
 
-Do not advertise the app as revenue-generating or production-ready.
+Do not advertise VALVET as production-ready, revenue-generating, or as having live AI or working payments.
 
-## Firebase project
+## Supabase setup
 
-The repository is configured for Firebase project `valvet-706ea`.
+Project URL: `https://rgstwxiivigedgbhhhed.supabase.co`
 
-- `src/firebase.js` contains the public web-app configuration; it is not a service-account key.
-- `firestore.rules` restricts customers to their own basic profile and conversation history.
-- `.firebaserc` selects the correct project.
-- `firebase.json` configures Firebase Hosting to publish Vite's `dist/` folder.
+### Web
 
-Email/Password is enabled in Firebase Authentication. The current source sends a verification email at registration and blocks unverified accounts from entering the app. Test verification links from the deployed domain and confirm the verification email arrives (including spam/junk folders). The `firestore.rules` file is prepared in this repository; confirm the exact rules are published in Firebase Console before relying on profile and conversation writes.
+Configure these Netlify environment variables:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+The same values can be used in local `.env` development. The publishable key is intended for client use; database security must come from the RLS policies.
+
+### Android
+
+Configure these GitHub Actions repository variables under Settings → Secrets and variables → Actions → Variables:
+
+- `VALVET_SUPABASE_URL`
+- `VALVET_SUPABASE_PUBLISHABLE_KEY`
+
+The Android workflow validates these values, runs `flutter pub get`, analyzes the app, and builds a release APK. The resulting APK is uploaded as a GitHub Actions artifact. See [mobile/README.md](./mobile/README.md).
+
+## Data security
+
+The migration in `supabase/migrations/` creates:
+
+- `profiles`
+- `conversations`
+- `messages`
+- `coin_orders`
+- `wallet_transactions`
+
+RLS is enabled on all five tables. Clients can create user-authored messages and pending coin-order requests, but cannot create assistant messages, change order/payment state, set order amounts or coins, or write wallet ledger entries. Payment verification and ledger credits must be implemented in trusted server-side functions.
+
+See [SUPABASE-STATUS.md](./SUPABASE-STATUS.md) for the migration status and remaining gates.
+
+## Standalone campaign pages
+
+- [promo/index.html](./promo/index.html) is the separate product campaign page.
+- [fundraiser/index.html](./fundraiser/index.html) is a separate family fundraiser page.
+
+Keep campaign and fundraiser content separate from the VALVET application. Do not change the main app's hosting publish directory when deploying either standalone page.
 
 ## Analytics
 
-PostHog EU browser analytics is integrated. To activate it, add the public project token as the GitHub Actions repository variable `VITE_POSTHOG_KEY`. See [POSTHOG-EU.md](./POSTHOG-EU.md) for setup and privacy details.
+PostHog EU browser analytics is integrated. The public project token can be configured with the GitHub Actions variable `VITE_POSTHOG_KEY`. See [POSTHOG-EU.md](./POSTHOG-EU.md).
 
-## Hosting
+## Required before commercial launch
 
-See [FIREBASE-HOSTING.md](./FIREBASE-HOSTING.md) for the Firebase Hosting setup.
+1. Complete web and Android Supabase configuration and test email confirmation, sign-in, password reset and sign-out.
+2. Wire Android conversation and message screens to Supabase and test RLS ownership boundaries.
+3. Add protected server-side AI and moderation functions; keep provider keys off clients.
+4. Implement a server-controlled coin ledger and verified PayPal payment workflow with signature verification, idempotency and tested crediting. Keep checkout disabled until then.
+5. Implement independent age assurance, consent and boundary controls, reporting, blocking and moderation.
+6. Complete privacy, retention, deletion, backup and access-control procedures and South African legal review.
+7. Run security, accessibility, reliability and real-device tests before accepting customers.
 
-GitHub Actions builds the web application on pushes. Deployment remains a separate, gated step until the Supabase configuration is added to the hosting environment and the mobile client is migrated. The current Netlify production deployment is marked Ready; that status confirms deployment, not payment or AI readiness.
-
-## Required before a commercial launch
-
-1. Connect a real AI provider through a protected server-side endpoint. Keep provider keys out of browser code.
-2. Implement secure owner/admin roles using server-verified authorization.
-3. Build a server-controlled coin ledger with transaction history and fraud controls.
-4. Follow [PAYMENT-REQUIREMENTS.md](./PAYMENT-REQUIREMENTS.md): temporary Standard Bank EFT only, with protected server-side receiving details, unique order references, independent manual bank verification and idempotent server-side coin crediting. Standard Bank merchant acquiring is deferred. Keep checkout disabled until the complete flow is implemented and tested.
-5. Add independent age assurance appropriate to target markets, consent/boundary controls, reporting, blocking, moderation, published privacy policy, terms, refunds and legal review.
-6. Define retention, deletion, access controls and backup procedures for private customer data.
-7. Test security and reliability before accepting customers or payments.
-
-**Never commit Firebase service-account keys, AI-provider secrets, payment secrets or passwords to this repository or browser JavaScript.**
+**Never commit service-account keys, Supabase secret/service-role keys, AI-provider secrets, payment secrets or passwords to this repository or browser/mobile code.**
