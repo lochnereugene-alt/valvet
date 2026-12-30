@@ -1,9 +1,11 @@
+import { paypalApiBaseUrl } from "../_shared/paypal-environment.ts";
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json"}});
 async function token(base:string,id:string,secret:string){const r=await fetch(base+"/v1/oauth2/token",{method:"POST",headers:{authorization:"Basic "+btoa(id+":"+secret),"content-type":"application/x-www-form-urlencoded"},body:"grant_type=client_credentials"});if(!r.ok)throw new Error("paypal_auth_failed");return(await r.json()).access_token as string;}
 Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return json(405,{error:"method_not_allowed"});
+ const base=paypalApiBaseUrl(Deno.env.get("PAYPAL_ENVIRONMENT"));
+ if(!base)return json(503,{error:"paypal_sandbox_only"});
  const id=Deno.env.get("PAYPAL_CLIENT_ID"),secret=Deno.env.get("PAYPAL_CLIENT_SECRET"),hook=Deno.env.get("PAYPAL_WEBHOOK_ID"),url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),amount=Deno.env.get("VALVET_100_COIN_AMOUNT"),currency=Deno.env.get("VALVET_100_COIN_CURRENCY");
- const base=Deno.env.get("PAYPAL_ENVIRONMENT")==="sandbox"?"https://api-m.sandbox.paypal.com":"https://api-m.paypal.com";
  if(!id||!secret||!hook||!url||!key||!amount||!currency)return json(503,{error:"webhook_not_configured"});
  let event:any;try{event=await req.json()}catch{return json(400,{error:"invalid_json"})}
  const h=req.headers,payload={auth_algo:h.get("paypal-auth-algo"),cert_url:h.get("paypal-cert-url"),transmission_id:h.get("paypal-transmission-id"),transmission_sig:h.get("paypal-transmission-sig"),transmission_time:h.get("paypal-transmission-time"),webhook_id:hook,webhook_event:event};
