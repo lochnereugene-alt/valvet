@@ -28,3 +28,11 @@ export function moderationAllows(result: unknown): boolean {
   const value = result as { type?: unknown; flagged?: unknown };
   return value.type !== "error" && value.flagged === false;
 }
+
+const knownCompanions = new Set([
+  "Nova", "Mila", "Aria", "Skye", "Luca", "Noah", "Kai", "Ethan",
+]);
+
+export function isKnownCompanion(value: unknown): value is string {
+  return typeof value === "string" && knownCompanions.has(value);
+}
