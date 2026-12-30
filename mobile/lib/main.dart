@@ -327,7 +327,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         child: Padding(
                           padding: EdgeInsets.all(12),
                           child: Text(
-                            'Planned launch pricing: US$15 once-off sign-up fee + US$20 monthly subscription. Payments are not active and no charge can be made in this preview.',
+                            'Planned one-time payments: US$15 sign-up + US$20 separate one-time purchase. No recurring billing is active. Checkout remains disabled until verified payment processing is ready.',
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -415,7 +415,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _placeholder('Messages', 'Your conversations will appear here.'),
       _placeholder(
           'Wallet',
-          'Planned pricing: US$15 once-off sign-up fee plus US$20 monthly subscription. Checkout is disabled; no payments or coin purchases can be made in this preview.'),
+          'Planned one-time payments: US$15 sign-up + US$20 separate one-time purchase. Checkout is disabled until secure payment verification is ready.'),
       _placeholder('Account', '${supabase.auth.currentUser?.email ?? 'Your account.'}\n\nVALVET support: $valvetSupportEmail'),
     ];
     return Scaffold(
