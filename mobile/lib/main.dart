@@ -516,18 +516,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 FilledButton.icon(onPressed: _startCoinPurchase, icon: const Icon(Icons.add_card), label: const Text('Buy 100 coins'))
               else
                 const Text('Purchases are disabled in this Google Play build. Use the approved Google Play billing flow when it is enabled.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
-              const SizedBox(height: 18),
-              OutlinedButton.icon(
-                onPressed: _openAdultEditionDownload,
-                icon: const Icon(Icons.download),
-                label: const Text('Download 18+ edition'),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Separate direct-download edition · 18+ only. Availability depends on a published release.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white54, fontSize: 12),
-              ),
+              if (isDirectDistribution) ...[
+                const SizedBox(height: 18),
+                OutlinedButton.icon(
+                  onPressed: _openAdultEditionDownload,
+                  icon: const Icon(Icons.download),
+                  label: const Text('Download 18+ edition'),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Separate direct-download edition · 18+ only. Availability depends on a published release.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                ),
+              ],
             ],
           ),
         ),
