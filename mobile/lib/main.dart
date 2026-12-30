@@ -710,7 +710,7 @@ class _ChatScreenState extends State<ChatScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Your message could not be saved. Please try again.')),
+        const SnackBar(content: Text('AI chat could not complete this request. Check Messages before retrying.')),
       );
     } finally {
       if (mounted) setState(() => sending = false);
