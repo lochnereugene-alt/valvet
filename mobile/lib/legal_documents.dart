@@ -22,7 +22,7 @@ const _sections = <({String title, String body})>[
   ),
   (
     title: '5. Pricing, sign-up fee and subscription',
-    body: 'The intended launch pricing is a once-off US$15 sign-up fee, charged once per new paid account, plus a US$20 subscription fee every month while the subscription remains active. The sign-up fee is not a monthly fee. The monthly subscription renews automatically only if the checkout clearly discloses recurring billing and the customer gives express consent. The checkout must show the total amount, currency, billing frequency, next billing date, taxes or other charges, and cancellation method before payment. Any exchange-rate conversion, bank fee or tax must be disclosed where known. No charge may be taken without the customer confirming the order. These prices are planned prices only until checkout is enabled; no payment is currently accepted through this app.',
+    body: 'The intended launch pricing is a once-off US\$15 sign-up fee, charged once per new paid account, plus a US\$20 subscription fee every month while the subscription remains active. The sign-up fee is not a monthly fee. The monthly subscription renews automatically only if the checkout clearly discloses recurring billing and the customer gives express consent. The checkout must show the total amount, currency, billing frequency, next billing date, taxes or other charges, and cancellation method before payment. Any exchange-rate conversion, bank fee or tax must be disclosed where known. No charge may be taken without the customer confirming the order. These prices are planned prices only until checkout is enabled; no payment is currently accepted through this app.',
   ),
   (
     title: '6. Renewal, cancellation and failed payments',
@@ -62,7 +62,7 @@ const _sections = <({String title, String body})>[
   ),
   (
     title: 'Subscription cancellation and refunds summary',
-    body: 'The planned charges are US$15 once on sign-up and US$20 each month for the recurring subscription. The customer must be able to cancel future monthly renewals. Cancellation does not automatically promise a refund for a period already supplied, but statutory rights and remedies remain. Contact support promptly about duplicate, unauthorized, incorrect or failed transactions. A final policy with the provider-specific cancellation steps, processing timelines and applicable statutory cooling-off rules must be displayed before the first live sale.',
+    body: 'The planned charges are US\$15 once on sign-up and US\$20 each month for the recurring subscription. The customer must be able to cancel future monthly renewals. Cancellation does not automatically promise a refund for a period already supplied, but statutory rights and remedies remain. Contact support promptly about duplicate, unauthorized, incorrect or failed transactions. A final policy with the provider-specific cancellation steps, processing timelines and applicable statutory cooling-off rules must be displayed before the first live sale.',
   ),
   (
     title: 'Pre-launch legal notice',
@@ -88,7 +88,7 @@ Future<void> showValvetLegalDocuments(BuildContext context) async {
               const SizedBox(height: 8),
               const Text(
                 'Legal document version $valvetLegalVersion · Working pre-launch draft',
-                style: TextStyle(color: Colors.black54, fontSize: 12),
+                style: TextStyle(color: Colors.white54, fontSize: 12),
               ),
               const SizedBox(height: 16),
               for (final section in _sections) ...[
