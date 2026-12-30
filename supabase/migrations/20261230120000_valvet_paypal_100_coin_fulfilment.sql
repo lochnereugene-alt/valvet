@@ -1,5 +1,6 @@
 -- VALVET PayPal coin fulfilment: 100 coins, idempotent and server-only.
-alter table public.coin_orders add column if not exists paypal_capture_id text, add column if not exists credited_at timestamptz;
+alter table public.coin_orders add column if not exists paypal_order_id text, add column if not exists paypal_capture_id text, add column if not exists credited_at timestamptz;
+create unique index if not exists coin_orders_paypal_order_id_uq on public.coin_orders(paypal_order_id) where paypal_order_id is not null;
 create unique index if not exists coin_orders_paypal_capture_id_uq on public.coin_orders(paypal_capture_id) where paypal_capture_id is not null;
 alter table public.wallet_transactions add column if not exists provider_event_id text;
 create unique index if not exists wallet_transactions_provider_event_uq on public.wallet_transactions(provider_event_id) where provider_event_id is not null;
