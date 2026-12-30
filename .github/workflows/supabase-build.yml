@@ -31,6 +31,16 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build web application
         run: npm run build
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check --no-lock supabase/functions/create-coin-checkout/index.ts
+          deno check --no-lock supabase/functions/capture-coin-order/index.ts
+          deno check --no-lock supabase/functions/paypal-coin-webhook/index.ts
+          deno check --no-lock supabase/functions/paypal-coin-return/index.ts
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
