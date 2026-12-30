@@ -1,7 +1,7 @@
 name: VALVET PayPal function checks
 on:
   push:
-    branches: [feature/valvet-ios-simulator-build]
+    branches: [feature/valvet-ios-simulator-build, fix/paypal-sandbox-fail-closed]
     paths:
       - 'supabase/functions/**'
       - 'supabase/migrations/**'
@@ -20,3 +20,5 @@ jobs:
           deno check supabase/functions/create-coin-checkout/index.ts
           deno check supabase/functions/paypal-coin-return/index.ts
           deno check supabase/functions/capture-coin-order/index.ts
+          deno test supabase/functions/_shared/paypal-environment_test.ts
+          deno test supabase/functions/paypal-coin-webhook/index_test.ts
