@@ -1,0 +1,52 @@
+name: VALVET Supabase web build
+
+on:
+  push:
+    branches:
+      - main
+      - feature/build-valvet-s-first-supabase-only
+    paths-ignore:
+      - "mobile/**"
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - "mobile/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.12.0"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build web application
+        run: npm run build
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check --no-lock supabase/functions/create-coin-checkout/index.ts
+          deno check --no-lock supabase/functions/capture-coin-order/index.ts
+          deno check --no-lock supabase/functions/paypal-coin-webhook/index.ts
+          deno check --no-lock supabase/functions/paypal-coin-return/index.ts
+      - name: Test PayPal webhook order-reference parsing
+        run: deno test --no-lock supabase/functions/paypal-coin-webhook/index_test.ts
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: valvet-web-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,15 @@
+project_id = "rgstwxiivigedgbhhhed"
+
+# These functions perform their own authorization. Checkout/capture validate the
+# Supabase bearer token against /auth/v1/user; PayPal calls the webhook directly.
+[functions.create-coin-checkout]
+verify_jwt = false
+
+[functions.capture-coin-order]
+verify_jwt = false
+
+[functions.paypal-coin-webhook]
+verify_jwt = false
+
+[functions.paypal-coin-return]
+verify_jwt = false

@@ -1,15 +1,4 @@
-import {
-  addDoc,
-  collection,
-  doc,
-  getDocs,
-  limit,
-  orderBy,
-  query,
-  serverTimestamp,
-  setDoc
-} from "firebase/firestore";
-import { db } from "./src/firebase.js";
+import { supabase } from "./src/supabase.js";
 
 (() => {
 "use strict";
@@ -48,12 +37,132 @@ function toast(message) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => element.classList.remove("show"), 2800);
 }
+async function loadWallet() {
+  const balanceElement = $("#wallet-balance-value");
+  const historyElement = $("#wallet-history");
+  if (!balanceElement || !historyElement) return;
+
+  if (!supabase || !state.uid) {
+    balanceElement.textContent = "—";
+    setWalletStatus("Sign in to view your wallet.", "warning");
+    return;
+  }
+
+  const walletUserId = state.uid;
+  balanceElement.textContent = "…";
+  setWalletStatus("Loading your verified wallet transactions…");
+
+  const transactions = [];
+  const pageSize = 500;
+  let offset = 0;
+  try {
+    while (true) {
+      const { data, error } = await supabase
+        .from("wallet_transactions")
+        .select("amount_coins, entry_type, created_at")
+        .eq("user_id", walletUserId)
+        .order("created_at", { ascending: false })
+        .range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      const page = data || [];
+      transactions.push(...page);
+      if (page.length < pageSize) break;
+      offset += pageSize;
+    }
+  } catch (error) {
+    if (state.uid !== walletUserId) return;
+    balanceElement.textContent = "—";
+    setWalletStatus("Your wallet could not be loaded. Please refresh and try again.", "error");
+    console.error("VALVET wallet read failed:", error);
+    return;
+  }
+
+  if (state.uid !== walletUserId) return;
+  const balance = transactions.reduce((total, item) => total + (Number(item.amount_coins) || 0), 0);
+  balanceElement.textContent = balance.toLocaleString("en-US");
+  historyElement.replaceChildren();
+
+  if (!transactions.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "No verified coin transactions yet.";
+    historyElement.appendChild(empty);
+  } else {
+    transactions.slice(0, 100).forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "wallet-history-row";
+      const label = document.createElement("span");
+      label.textContent = item.entry_type === "purchase" ? "Coin purchase" : String(item.entry_type || "Wallet transaction");
+      const amount = document.createElement("strong");
+      const coins = Number(item.amount_coins) || 0;
+      amount.textContent = (coins > 0 ? "+" : "") + coins.toLocaleString("en-US") + " coins";
+      const date = document.createElement("small");
+      const parsedDate = item.created_at ? new Date(item.created_at) : null;
+      date.textContent = parsedDate && !Number.isNaN(parsedDate.getTime())
+        ? parsedDate.toLocaleString()
+        : "Date unavailable";
+      row.append(label, amount, date);
+      historyElement.appendChild(row);
+    });
+  }
+
+  setWalletStatus("Wallet balance is calculated from verified server-side ledger entries.", "success");
+}
+
+function setWalletStatus(message, kind = "info") {
+  const element = $("#wallet-status");
+  if (!element) return;
+  element.textContent = message;
+  element.dataset.kind = kind;
+}
+
+async function startCoinCheckout(button) {
+  if (!state.authenticated || !state.uid) {
+    showPage("auth");
+    return;
+  }
+  if (!supabase) {
+    setWalletStatus("Secure checkout is not configured yet.", "error");
+    return;
+  }
+  if (!button || button.disabled) return;
+
+  button.disabled = true;
+  const originalLabel = button.textContent;
+  button.textContent = "Opening PayPal Sandbox…";
+  setWalletStatus("Creating your secure 100-coin Sandbox order…");
+
+  try {
+    const { data, error } = await supabase.functions.invoke("create-coin-checkout", {
+      method: "POST",
+    });
+    if (error) throw error;
+    if (typeof data?.approval_url !== "string") {
+      throw new Error("The payment service did not return an approval link.");
+    }
+
+    const approvalUrl = new URL(data.approval_url);
+    if (approvalUrl.protocol !== "https:" || !approvalUrl.hostname.endsWith("paypal.com")) {
+      throw new Error("The payment service returned an invalid PayPal approval link.");
+    }
+
+    window.valvetAnalytics?.track("coin_checkout_started", { package: "coins_100", environment: "sandbox" });
+    window.location.assign(approvalUrl.href);
+  } catch (error) {
+    console.error("VALVET Sandbox checkout could not start:", error);
+    setWalletStatus("Sandbox checkout could not start. Please try again or contact support.", "error");
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
+}
+
 function showPage(name) {
   const requestedPage = name || "discover";
   const page = (!state.authenticated && requestedPage !== "auth") ? "auth" : requestedPage;
   $$(".page").forEach(element => element.classList.toggle("active", element.id === "page-" + page));
   $$(".nav-link").forEach(element => element.classList.toggle("active", element.dataset.page === page));
   window.scrollTo({ top: 0, behavior: "smooth" });
+  if (page === "wallet") void loadWallet();
 
   // Track only non-sensitive app sections. Private chat and adults-only sections
   // are deliberately excluded from analytics.
@@ -103,12 +212,7 @@ function renderConversations() {
 async function openChat(name, experience = null) {
   state.currentCompanion = name;
   state.currentExperience = experience;
-  const conversationId = name.toLowerCase().replace(/[^a-z0-9-]/g, "");
-  state.conversationId = conversationId;
-  if (!state.conversations.includes(name)) {
-    state.conversations.push(name);
-    storage.set("conversations", state.conversations);
-  }
+  state.conversationId = null;
   $("#chat-name").textContent = name;
   $("#chat-avatar").textContent = name[0];
   $("#chat-mode").textContent = experience
@@ -121,44 +225,55 @@ async function openChat(name, experience = null) {
     ? "Adults-only fictional AI roleplay. Tone boundary: " + experience.boundary + ". Text-only preview; no live person or performer."
     : "This is a fictional AI conversation. You are chatting with AI, not a real person.";
   $("#chat-body").appendChild(intro);
+  if (!state.conversations.includes(name)) {
+    state.conversations.push(name);
+    storage.set("conversations", state.conversations);
+  }
   renderConversations();
   showPage("chat");
-
   const adultGreetings = {
     "Flirt & tease": "Welcome. I'm an AI character, and this is a fictional, adults-only roleplay. Shall we keep it playful and flirty?",
     "Strip-tease story": "Let's set the scene as a fictional, non-graphic story. You choose the mood and boundaries; we can pause or change direction any time.",
     "Romance & foreplay": "We can create a slow-burn romantic story with clear boundaries and mutual respect. What kind of atmosphere do you have in mind?"
   };
-
-  if (db && state.uid) {
+  if (supabase && state.uid) {
     try {
-      const conversationRef = doc(db, "users", state.uid, "conversations", conversationId);
-      await setDoc(conversationRef, {
-        companion: name,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-      const messagesQuery = query(
-        collection(conversationRef, "messages"),
-        orderBy("createdAt", "asc"),
-        limit(100)
-      );
-      const snapshot = await getDocs(messagesQuery);
-      if (state.conversationId !== conversationId) return;
-      if (!snapshot.empty) {
-        snapshot.forEach((messageDoc) => {
-          const saved = messageDoc.data();
-          if (typeof saved.content === "string") {
-            addBubble(saved.role === "user" ? "user" : "ai", saved.content);
-          }
-        });
+      let { data: conversation, error } = await supabase
+        .from("conversations")
+        .select("id")
+        .eq("user_id", state.uid)
+        .eq("companion_key", name)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      if (!conversation) {
+        const created = await supabase
+          .from("conversations")
+          .insert({ user_id: state.uid, companion_key: name })
+          .select("id")
+          .single();
+        if (created.error) throw created.error;
+        conversation = created.data;
+      }
+      if (state.currentCompanion !== name) return;
+      state.conversationId = conversation.id;
+      const { data: messages, error: messageError } = await supabase
+        .from("messages")
+        .select("role, content")
+        .eq("conversation_id", conversation.id)
+        .order("created_at", { ascending: true })
+        .limit(100);
+      if (messageError) throw messageError;
+      if (messages?.length) {
+        messages.forEach(saved => addBubble(saved.role === "user" ? "user" : "ai", saved.content));
         return;
       }
     } catch (error) {
-      console.warn("Valvet conversation history could not be loaded:", error);
-      toast("Conversation history could not be synced. You can still use this preview.");
+      console.warn("VALVET conversation could not be loaded from Supabase:", error);
+      toast("Cloud history is unavailable. Please check your Supabase setup.");
     }
   }
-
   addBubble("ai", experience
     ? (adultGreetings[experience.label] || "Welcome to your fictional AI roleplay.")
     : (greetings[name] || "Hello! It's nice to meet you."));
@@ -186,30 +301,23 @@ async function sendMessage(event) {
   const input = $("#chat-input");
   const message = input.value.trim();
   if (!message) return;
+  if (!supabase || !state.uid || !state.conversationId) {
+    toast("Your secure conversation is not ready. Please reopen the companion.");
+    return;
+  }
   addBubble("user", message);
   input.value = "";
-
-  const persistMessage = async (role, content) => {
-    // Firestore rules intentionally allow client-created user messages only.
-    // Assistant replies must come from a trusted server, never the browser.
-    if (role !== "user") return;
-    if (!db || !state.uid || !state.conversationId) return;
-    try {
-      const conversationRef = doc(db, "users", state.uid, "conversations", state.conversationId);
-      await addDoc(collection(conversationRef, "messages"), {
-        role,
-        content,
-        createdAt: serverTimestamp()
-      });
-      await setDoc(conversationRef, { updatedAt: serverTimestamp() }, { merge: true });
-    } catch (error) {
-      console.warn("Valvet message could not be saved:", error);
-      toast("Message sent in preview, but cloud history could not be saved.");
-    }
-  };
-
-  await persistMessage("user", message);
-
+  const { error } = await supabase.from("messages").insert({
+    conversation_id: state.conversationId,
+    user_id: state.uid,
+    role: "user",
+    content: message
+  });
+  if (error) {
+    console.error("VALVET message save failed:", error);
+    toast("Message could not be saved securely. Please try again.");
+    return;
+  }
   const replies = state.currentExperience
     ? [
         "We can keep the story within the boundary you selected. What mood should the next scene have?",
@@ -217,17 +325,13 @@ async function sendMessage(event) {
         "Your boundaries matter. We can change the tone, slow down, or stop at any time."
       ]
     : [
-        "I like the way you put that. Tell me a little more.",
-        "That's an interesting thought. What made you feel that way?",
-        "I'm listening. Let's explore that idea together.",
-        "That gives me a new angle to think about. What happens next?"
+        "I'm an AI preview, so my replies are still sample responses. Tell me what you'd like to explore next.",
+        "That's an interesting thought. Live AI conversations are not connected yet, but your message has been saved securely.",
+        "I'm listening. Live AI is still being built; this is a sample reply for now."
       ];
   const reply = replies[Math.floor(Math.random() * replies.length)];
-  window.setTimeout(async () => {
-    addBubble("ai", reply);
-    await persistMessage("assistant", reply);
-  }, 450);
-  toast("Free beta message sent. Sample reply only — live AI is not connected yet.");
+  window.setTimeout(() => addBubble("ai", reply), 450);
+  toast("Message saved. Live AI is not connected yet.");
 }
 function ageYes() {
   state.ageVerified = true;
@@ -292,6 +396,12 @@ document.addEventListener("click", event => {
   }
 });
 $("#chat-form").addEventListener("submit", sendMessage);
+$("#coin-checkout-button")?.addEventListener("click", (event) => {
+  void startCoinCheckout(event.currentTarget);
+});
+$("#wallet-refresh-button")?.addEventListener("click", () => {
+  void loadWallet();
+});
 $("#year").textContent = new Date().getFullYear();
 renderConversations();
 $("#age-overlay").hidden = true;
