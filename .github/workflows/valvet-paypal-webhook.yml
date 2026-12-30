@@ -23,3 +23,4 @@ jobs:
           deno check supabase/functions/companion-chat/index.ts
           deno test supabase/functions/_shared/companion-chat_test.ts
           deno test supabase/functions/_shared/paypal-environment_test.ts
+          deno test supabase/functions/_shared/paypal-order-reference_test.ts
