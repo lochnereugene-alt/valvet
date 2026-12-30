@@ -322,6 +322,15 @@ class _AuthScreenState extends State<AuthScreen> {
                         icon: const Icon(Icons.policy_outlined),
                         label: const Text('Read all legal documents'),
                       ),
+                      const Card(
+                        child: Padding(
+                          padding: EdgeInsets.all(12),
+                          child: Text(
+                            'Planned launch pricing: US$15 once-off sign-up fee + US$20 monthly subscription. Payments are not active and no charge can be made in this preview.',
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
                     ],
                     if (message != null)
                       Padding(
@@ -405,7 +414,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _placeholder('Messages', 'Your conversations will appear here.'),
       _placeholder(
           'Wallet',
-          'Coin purchases are not enabled yet. No payments can be made in this preview.'),
+          'Planned pricing: US$15 once-off sign-up fee plus US$20 monthly subscription. Checkout is disabled; no payments or coin purchases can be made in this preview.'),
       _placeholder('Account', supabase.auth.currentUser?.email ?? 'Your account.'),
     ];
     return Scaffold(
