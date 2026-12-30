@@ -37,7 +37,7 @@ Both web and Android authentication are being moved to Supabase. Browser and mob
 | Android authentication | Supabase Auth integration added in the migration branch; CI configuration and device testing remain |
 | Profile and conversation schema | Supabase migration created; RLS policies protect user-owned records |
 | Chat | Sample replies only; no live AI |
-| Conversation persistence | Web client stores user-authored messages in Supabase; Android chat persistence is not wired yet |
+| Conversation persistence | Web and Android clients store user-authored messages in Supabase; Android conversation list and message history are wired |
 | Wallet | Preview only; no real balance or transferable value |
 | Payments | Disabled; no checkout or coin crediting until a verified server-side PayPal workflow is implemented and tested |
 | Admin controls | Server-verified owner/admin roles not implemented |
