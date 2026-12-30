@@ -8,6 +8,10 @@ const ink = Color(0xFF171321);
 const surface = Color(0xFF211D2D);
 const valvetSupportEmail = 'compancvalvet@gmail.com';
 const isDirectDistribution = bool.fromEnvironment('VALVET_DIRECT_DISTRIBUTION', defaultValue: false);
+const adultEditionDownloadUrl = String.fromEnvironment(
+  'VALVET_ADULT_EDITION_DOWNLOAD_URL',
+  defaultValue: 'https://github.com/lochnereugene-alt/valvet/releases/latest',
+);
 
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabasePublishableKey =
@@ -512,10 +516,43 @@ class _HomeScreenState extends State<HomeScreen> {
                 FilledButton.icon(onPressed: _startCoinPurchase, icon: const Icon(Icons.add_card), label: const Text('Buy 100 coins'))
               else
                 const Text('Purchases are disabled in this Google Play build. Use the approved Google Play billing flow when it is enabled.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
+              const SizedBox(height: 18),
+              OutlinedButton.icon(
+                onPressed: _openAdultEditionDownload,
+                icon: const Icon(Icons.download),
+                label: const Text('Download 18+ edition'),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Separate direct-download edition · 18+ only. Availability depends on a published release.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white54, fontSize: 12),
+              ),
             ],
           ),
         ),
       );
+
+  Future<void> _openAdultEditionDownload() async {
+    final downloadUri = Uri.tryParse(adultEditionDownloadUrl);
+    if (downloadUri == null || !downloadUri.hasScheme ||
+        !{'https', 'http'}.contains(downloadUri.scheme)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('The adult-edition download link is not configured.')),
+      );
+      return;
+    }
+    try {
+      if (!await launchUrl(downloadUri, mode: LaunchMode.externalApplication)) {
+        throw Exception('Could not open the download page.');
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
+  }
 
   Future<void> _startCoinPurchase() async {
     try {
