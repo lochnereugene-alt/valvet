@@ -501,27 +501,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
-  Future<void> _openAdultEditionDownload() async {
-    final downloadUri = Uri.tryParse(adultEditionDownloadUrl);
-    if (downloadUri == null || !downloadUri.hasScheme ||
-        !{'https', 'http'}.contains(downloadUri.scheme)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('The adult-edition download link is not configured.')),
-      );
-      return;
-    }
-    try {
-      if (!await launchUrl(downloadUri, mode: LaunchMode.externalApplication)) {
-        throw Exception('Could not open the download page.');
-      }
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
-      );
-    }
-  }
-
   Widget _discover() {
     final choices = companions[selectedGroup]!;
     return ListView(
@@ -600,23 +579,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _placeholder(String title, String message) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(title,
-                  style: const TextStyle(
-                      fontSize: 28, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              Text(message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70)),
-            ],
-          ),
-        ),
-      );
+
 }
 
 
