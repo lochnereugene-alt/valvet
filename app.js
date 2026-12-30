@@ -48,15 +48,17 @@ async function loadWallet() {
     return;
   }
 
+  const walletUserId = state.uid;
   balanceElement.textContent = "…";
   setWalletStatus("Loading your verified wallet transactions…");
   const { data, error } = await supabase
     .from("wallet_transactions")
     .select("amount_coins, entry_type, created_at")
-    .eq("user_id", state.uid)
+    .eq("user_id", walletUserId)
     .order("created_at", { ascending: false })
     .limit(100);
 
+  if (state.uid !== walletUserId) return;
   if (error) {
     balanceElement.textContent = "—";
     setWalletStatus("Your wallet could not be loaded. Please refresh and try again.", "error");
