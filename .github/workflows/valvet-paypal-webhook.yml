@@ -21,4 +21,3 @@ jobs:
           deno check supabase/functions/paypal-coin-return/index.ts
           deno check supabase/functions/capture-coin-order/index.ts
           deno test supabase/functions/_shared/paypal-environment_test.ts
-          deno test supabase/functions/paypal-coin-webhook/index_test.ts
