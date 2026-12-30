@@ -134,6 +134,7 @@ class _AuthScreenState extends State<AuthScreen> {
   bool busy = false;
   String? message;
   bool messageIsError = false;
+  bool confirmationPending = false;
 
   void showMessage(String value, {bool isError = false}) {
     if (!mounted) return;
@@ -186,10 +187,12 @@ class _AuthScreenState extends State<AuthScreen> {
           },
         );
         if (response.session == null) {
+          setState(() => confirmationPending = true);
           showMessage(
-            'Account created. Check your email and confirm your address before signing in.',
+            'Confirmation email requested. Open the link in your inbox before signing in.',
           );
         } else {
+          setState(() => confirmationPending = false);
           showMessage('Your account is ready. Welcome to VALVET.');
         }
       } else {
@@ -202,6 +205,32 @@ class _AuthScreenState extends State<AuthScreen> {
       showMessage(error.message, isError: true);
     } catch (_) {
       showMessage('Could not complete the request. Please try again.',
+          isError: true);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> resendConfirmation() async {
+    final cleanEmail = email.text.trim();
+    if (!cleanEmail.contains('@')) {
+      showMessage('Enter your email address first.', isError: true);
+      return;
+    }
+    setState(() {
+      busy = true;
+      message = null;
+    });
+    try {
+      await supabase.auth.resend(
+        type: OtpType.signup,
+        email: cleanEmail,
+      );
+      showMessage('A new confirmation email has been requested. Check your inbox and spam folder.');
+    } on AuthException catch (error) {
+      showMessage(error.message, isError: true);
+    } catch (_) {
+      showMessage('Could not resend the confirmation email. Please try again.',
           isError: true);
     } finally {
       if (mounted) setState(() => busy = false);
@@ -356,6 +385,11 @@ class _AuthScreenState extends State<AuthScreen> {
                                 : 'Sign in',
                       ),
                     ),
+                    if (signup && confirmationPending)
+                      TextButton(
+                        onPressed: busy ? null : resendConfirmation,
+                        child: const Text('Resend confirmation email'),
+                      ),
                     if (!signup)
                       TextButton(
                         onPressed: busy ? null : resetPassword,
@@ -400,13 +434,21 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int tab = 0;
-  final names = ['Nova', 'Mila', 'Aria', 'Skye'];
-  final descriptions = [
-    'A thoughtful night owl who loves big ideas and little details.',
-    'Quick wit, spontaneous energy, and a talent for making you smile.',
-    'An artist at heart who sees a story in almost everything.',
-    'Always planning the next adventure, real or imagined.',
-  ];
+  String selectedGroup = 'Women';
+  final companions = <String, List<Map<String, String>>>{
+    'Women': [
+      {'name': 'Nova', 'description': 'A thoughtful night owl who loves big ideas and little details.'},
+      {'name': 'Mila', 'description': 'Quick wit, spontaneous energy, and a talent for making you smile.'},
+      {'name': 'Aria', 'description': 'An artist at heart who sees a story in almost everything.'},
+      {'name': 'Skye', 'description': 'Always planning the next adventure, real or imagined.'},
+    ],
+    'Men': [
+      {'name': 'Luca', 'description': 'Warm, curious and always ready for a thoughtful conversation.'},
+      {'name': 'Noah', 'description': 'A calm problem-solver with a quietly playful sense of humour.'},
+      {'name': 'Kai', 'description': 'Creative, adventurous and fascinated by new ideas.'},
+      {'name': 'Ethan', 'description': 'Confident, considerate and happiest sharing good stories.'},
+    ],
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -453,58 +495,72 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _discover() => ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          const Text(
-            'Connection, on your terms.',
-            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Meet fictional AI companions. Every character is clearly labelled as AI.',
-            style: TextStyle(color: Colors.white70),
-          ),
-          const SizedBox(height: 24),
-          for (var i = 0; i < names.length; i++)
-            Card(
-              color: surface,
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(16),
-                leading: CircleAvatar(
-                  backgroundColor: violet.withValues(alpha: .2),
-                  child: Text(names[i][0],
-                      style: const TextStyle(color: violet)),
+  Widget _discover() {
+    final choices = companions[selectedGroup]!;
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        const Text(
+          'Connection, on your terms.',
+          style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Choose from eight fictional AI companions. Every character is clearly labelled as AI.',
+          style: TextStyle(color: Colors.white70),
+        ),
+        const SizedBox(height: 20),
+        SegmentedButton<String>(
+          segments: const [
+            ButtonSegment(value: 'Women', label: Text('Women'), icon: Icon(Icons.female)),
+            ButtonSegment(value: 'Men', label: Text('Men'), icon: Icon(Icons.male)),
+          ],
+          selected: {selectedGroup},
+          onSelectionChanged: (selection) =>
+              setState(() => selectedGroup = selection.first),
+        ),
+        const SizedBox(height: 18),
+        for (final companion in choices)
+          Card(
+            color: surface,
+            child: ListTile(
+              contentPadding: const EdgeInsets.all(16),
+              leading: CircleAvatar(
+                radius: 26,
+                backgroundColor: violet.withValues(alpha: .2),
+                child: Text(companion['name']![0],
+                    style: const TextStyle(color: violet, fontSize: 20)),
+              ),
+              title: Text(companion['name']!,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  '${companion['description']}\nAI CHARACTER · FICTIONAL · 18+',
+                  style: const TextStyle(height: 1.5, color: Colors.white70),
                 ),
-                title: Text(names[i],
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    '${descriptions[i]}\nAI CHARACTER · FICTIONAL',
-                    style:
-                        const TextStyle(height: 1.5, color: Colors.white70),
+              ),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text(companion['name']!),
+                  content: const Text(
+                    'This fictional AI character is shown in preview mode. Live AI chat is not connected yet.',
                   ),
-                ),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () => showDialog<void>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: Text(names[i]),
-                    content: const Text(
-                        'Chat is preview-only. Live AI replies are not connected yet.'),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('Close'),
-                      ),
-                    ],
-                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Close'),
+                    ),
+                  ],
                 ),
               ),
             ),
-        ],
-      );
+          ),
+      ],
+    );
+  }
 
   Widget _placeholder(String title, String message) => Center(
         child: Padding(
