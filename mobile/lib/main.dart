@@ -7,6 +7,7 @@ const violet = Color(0xFF9B75FF);
 const ink = Color(0xFF171321);
 const surface = Color(0xFF211D2D);
 const valvetSupportEmail = 'compancvalvet@gmail.com';
+const isDirectDistribution = bool.fromEnvironment('VALVET_DIRECT_DISTRIBUTION', defaultValue: false);
 
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabasePublishableKey =
@@ -507,7 +508,10 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 8),
               const Text('Purchase 100 coins securely through PayPal. Coins are released only after server-side payment verification.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
               const SizedBox(height: 20),
-              FilledButton.icon(onPressed: _startCoinPurchase, icon: const Icon(Icons.add_card), label: const Text('Buy 100 coins')),
+              if (isDirectDistribution)
+                FilledButton.icon(onPressed: _startCoinPurchase, icon: const Icon(Icons.add_card), label: const Text('Buy 100 coins'))
+              else
+                const Text('Purchases are disabled in this Google Play build. Use the approved Google Play billing flow when it is enabled.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
             ],
           ),
         ),
