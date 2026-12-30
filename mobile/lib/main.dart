@@ -463,7 +463,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _discover(),
       const ConversationsScreen(),
       const WalletScreen(),
-      _placeholder('Account', "${supabase.auth.currentUser?.email ?? 'Your account.'}\n\nVALVET support: $valvetSupportEmail"),
+      const ProfileScreen(),
     ];
     return Scaffold(
       appBar: AppBar(
@@ -979,5 +979,114 @@ class _WalletScreenState extends State<WalletScreen> {
     final uri = Uri.tryParse(adultEditionDownloadUrl);
     if (uri == null || uri.scheme != 'https') return;
     await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+}
+
+
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final displayName = TextEditingController();
+  bool loading = true;
+  bool saving = false;
+  String? error;
+  String? notice;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final user = supabase.auth.currentUser!;
+      final profile = await supabase
+          .from('profiles')
+          .select('display_name')
+          .eq('id', user.id)
+          .maybeSingle();
+      displayName.text = profile?['display_name'] as String? ?? '';
+    } catch (_) {
+      error = 'Could not load your profile.';
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> _save() async {
+    final value = displayName.text.trim();
+    if (value.isEmpty || value.length > 80) {
+      setState(() => error = 'Display name must contain 1 to 80 characters.');
+      return;
+    }
+    setState(() {
+      saving = true;
+      error = null;
+      notice = null;
+    });
+    try {
+      await supabase
+          .from('profiles')
+          .update({'display_name': value})
+          .eq('id', supabase.auth.currentUser!.id);
+      if (mounted) setState(() => notice = 'Profile updated.');
+    } catch (_) {
+      if (mounted) setState(() => error = 'Could not update your profile. Please try again.');
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    displayName.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final email = supabase.auth.currentUser?.email ?? '';
+    if (loading) return const Center(child: CircularProgressIndicator());
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        const Icon(Icons.person_outline, size: 52, color: violet),
+        const SizedBox(height: 14),
+        const Text('Your account', textAlign: TextAlign.center, style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 22),
+        const Text('Email address', style: TextStyle(color: Colors.white70)),
+        const SizedBox(height: 6),
+        SelectableText(email),
+        const SizedBox(height: 20),
+        TextField(
+          controller: displayName,
+          maxLength: 80,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(labelText: 'Display name'),
+        ),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(error!, style: const TextStyle(color: Colors.redAccent)),
+          ),
+        if (notice != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(notice!, style: const TextStyle(color: Colors.lightGreenAccent)),
+          ),
+        FilledButton(
+          onPressed: saving ? null : _save,
+          child: Text(saving ? 'Saving…' : 'Save profile'),
+        ),
+        const SizedBox(height: 22),
+        Text('VALVET support: $valvetSupportEmail', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54)),
+      ],
+    );
   }
 }
