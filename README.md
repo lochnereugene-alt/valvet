@@ -36,7 +36,7 @@ Both web and Android authentication are being moved to Supabase. Browser and mob
 | Web authentication | Supabase Auth integration in the migration branch; hosting publishable key still required |
 | Android authentication | Supabase Auth integration added in the migration branch; CI configuration and device testing remain |
 | Profile and conversation schema | Supabase migration created; RLS policies protect user-owned records |
-| Chat | Sample replies only; no live AI |
+| Chat | Android uses a protected, moderated OpenAI Responses API Edge Function; activation requires the server secret and deployment; no live service has been verified |
 | Conversation persistence | Web and Android clients store user-authored messages in Supabase; Android conversation list and message history are wired |
 | Wallet | Android reads balance and transaction history from the RLS-protected server ledger; purchases remain disabled by default |
 | Payments | PayPal Sandbox Edge Function source and a server-only idempotent 100-coin credit migration are tracked; deployment and end-to-end Sandbox verification remain outstanding; app checkout is disabled by default |
