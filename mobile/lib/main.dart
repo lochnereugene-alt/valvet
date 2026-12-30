@@ -327,7 +327,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         child: Padding(
                           padding: EdgeInsets.all(12),
                           child: Text(
-                            'Planned one-time payments: US$15 sign-up + US$20 separate one-time purchase. No recurring billing is active. Checkout remains disabled until verified payment processing is ready.',
+                            'Planned one-time payments: US\$15 sign-up + US\$20 separate one-time purchase. No recurring billing is active. Checkout remains disabled until verified payment processing is ready.',
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -415,8 +415,8 @@ class _HomeScreenState extends State<HomeScreen> {
       _placeholder('Messages', 'Your conversations will appear here.'),
       _placeholder(
           'Wallet',
-          'Planned one-time payments: US$15 sign-up + US$20 separate one-time purchase. Checkout is disabled until secure payment verification is ready.'),
-      _placeholder('Account', '${supabase.auth.currentUser?.email ?? 'Your account.'}\n\nVALVET support: $valvetSupportEmail'),
+          'Planned one-time payments: US\$15 sign-up + US\$20 separate one-time purchase. Checkout is disabled until secure payment verification is ready.'),
+      _placeholder('Account', "${supabase.auth.currentUser?.email ?? 'Your account.'}\n\nVALVET support: $valvetSupportEmail"),
     ];
     return Scaffold(
       appBar: AppBar(
