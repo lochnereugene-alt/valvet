@@ -49,9 +49,9 @@ Deno.serve(async (req: Request) => {
       return json(200, { credited: true, already_credited: true, coins: 100 });
     }
 
-    const base = Deno.env.get("PAYPAL_ENVIRONMENT") === "sandbox"
-      ? "https://api-m.sandbox.paypal.com"
-      : "https://api-m.paypal.com";
+    const environment = Deno.env.get("PAYPAL_ENVIRONMENT");
+    if (environment !== "sandbox") return json(503, { error: "sandbox_only_until_production_approval" });
+    const base = "https://api-m.sandbox.paypal.com";
     const tokenResponse = await fetch(base + "/v1/oauth2/token", {
       method: "POST",
       headers: {
