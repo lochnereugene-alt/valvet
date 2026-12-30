@@ -1,3 +1,5 @@
+import { extractOrderId } from "../_shared/paypal-order-reference.ts";
+
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), {
     status,
@@ -15,23 +17,6 @@ async function paypalToken(base: string, clientId: string, clientSecret: string)
   });
   if (!response.ok) throw new Error("paypal_auth_failed");
   return (await response.json()).access_token as string;
-}
-
-const orderUuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-function extractOrderId(resource: Record<string, any>): string | null {
-  const customId = resource.custom_id;
-  const invoiceId = resource.invoice_id;
-  const candidate = typeof customId === "string" && customId.trim()
-    ? customId.trim()
-    : typeof invoiceId === "string"
-    ? invoiceId.trim()
-    : "";
-  // Checkout creates invoice_id as "VL-" + the UUID. Normalize this fallback
-  // before validating; otherwise a valid invoice-only webhook is ignored.
-  const normalized = candidate.startsWith("VL-") ? candidate.slice(3) : candidate;
-  return orderUuid.test(normalized) ? normalized : null;
 }
 
 Deno.serve(async (req: Request) => {
