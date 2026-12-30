@@ -28,7 +28,7 @@
 1. Add `VITE_SUPABASE_PUBLISHABLE_KEY` to the Netlify environment for the web app.
 2. Add GitHub Actions repository variables `VALVET_SUPABASE_URL` and `VALVET_SUPABASE_PUBLISHABLE_KEY` for Android CI.
 3. Run clean web and Android builds, then test email sign-up, confirmation, sign-in, password reset and sign-out on real devices/browsers.
-4. Wire Android conversation/message screens to the existing Supabase tables and test RLS ownership boundaries.
+4. Android conversation list and user-message persistence are now wired to the existing Supabase tables; verify RLS ownership boundaries on a real device.
 5. Remove obsolete Firebase source/configuration and legacy deployment docs only after the Supabase web and Android cutover is verified.
 6. Add protected Edge Functions for real AI conversations, moderation and server-controlled wallet/payment processing.
 7. Keep coin checkout and all real-money payment flows disabled until payment verification, idempotency and ledger-credit tests pass.
