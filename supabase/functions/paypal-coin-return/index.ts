@@ -1,5 +1,3 @@
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-
 const html = (status: number, title: string, message: string) =>
   new Response(
     "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>" +
