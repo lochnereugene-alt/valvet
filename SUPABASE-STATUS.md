@@ -30,7 +30,7 @@
 3. Run clean web and Android builds, then test email sign-up, confirmation, sign-in, password reset and sign-out on real devices/browsers.
 4. Android conversation list and user-message persistence are now wired to the existing Supabase tables; verify RLS ownership boundaries on a real device.
 5. Remove obsolete Firebase source/configuration and legacy deployment docs only after the Supabase web and Android cutover is verified.
-6. Add protected Edge Functions for real AI conversations, moderation and server-controlled wallet/payment processing.
+6. Add a protected AI conversation Edge Function and moderation; PayPal Sandbox checkout/webhook source and a server-only 100-coin credit function are tracked but not deployed.
 7. Keep coin checkout and all real-money payment flows disabled until payment verification, idempotency and ledger-credit tests pass.
 8. Implement independent age assurance, moderation/reporting, privacy controls and legal review before public launch.
 
