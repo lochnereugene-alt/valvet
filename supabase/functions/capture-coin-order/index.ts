@@ -26,6 +26,9 @@ Deno.serve(async (req: Request) => {
   if (!url || !service || !anon || !id || !secret || !amount || !currency || !auth) {
     return json(503, { error: "capture_not_configured" });
   }
+  if (amount !== "5.00" || currency !== "USD") {
+    return json(503, { error: "coin_pack_configuration_mismatch" });
+  }
 
   try {
     const userResponse = await fetch(url + "/auth/v1/user", {
