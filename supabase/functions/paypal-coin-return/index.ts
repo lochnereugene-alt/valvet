@@ -57,9 +57,11 @@ Deno.serve(async (req: Request) => {
       return html(200, "Payment confirmed", "Your 100 coins have already been credited.");
     }
 
-    const base = Deno.env.get("PAYPAL_ENVIRONMENT") === "sandbox"
-      ? "https://api-m.sandbox.paypal.com"
-      : "https://api-m.paypal.com";
+    const environment = Deno.env.get("PAYPAL_ENVIRONMENT");
+    if (environment !== "sandbox") {
+      return html(503, "Sandbox-only payment test", "Live payments are not enabled for VALVET.");
+    }
+    const base = "https://api-m.sandbox.paypal.com";
     const tokenResponse = await fetch(base + "/v1/oauth2/token", {
       method: "POST",
       headers: {
