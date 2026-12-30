@@ -1,0 +1,43 @@
+name: Build VALVET Direct Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/valvet-ios-simulator-build]
+    paths: ['mobile/**', '.github/workflows/valvet-direct-android.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      VALVET_SUPABASE_URL: ${{ vars.VALVET_SUPABASE_URL || 'https://rgstwxiivigedgbhhhed.supabase.co' }}
+      VALVET_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VALVET_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_Q2_g9a3wCr42lVun8pZrHQ_50k8hMs4' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter create . --platforms=android --org=za.co --project-name=valvet
+      - run: flutter pub get
+      - run: rm -f test/widget_test.dart
+      - run: flutter analyze --no-fatal-infos
+      - name: Build direct-download APK with PayPal checkout
+        run: |
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL="$VALVET_SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$VALVET_SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=VALVET_DIRECT_DISTRIBUTION=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valvet-android-direct-download
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
