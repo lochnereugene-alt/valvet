@@ -5,6 +5,7 @@ import 'legal_documents.dart';
 const violet = Color(0xFF9B75FF);
 const ink = Color(0xFF171321);
 const surface = Color(0xFF211D2D);
+const valvetSupportEmail = 'compancvalvet@gmail.com';
 
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabasePublishableKey =
@@ -415,7 +416,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _placeholder(
           'Wallet',
           'Planned pricing: US$15 once-off sign-up fee plus US$20 monthly subscription. Checkout is disabled; no payments or coin purchases can be made in this preview.'),
-      _placeholder('Account', supabase.auth.currentUser?.email ?? 'Your account.'),
+      _placeholder('Account', '${supabase.auth.currentUser?.email ?? 'Your account.'}\n\nVALVET support: $valvetSupportEmail'),
     ];
     return Scaffold(
       appBar: AppBar(
