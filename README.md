@@ -21,7 +21,7 @@ Both web and Android authentication are being moved to Supabase. Browser and mob
 - Sign-up, sign-in, password-reset and sign-out.
 - Supabase Auth and Row Level Security for account data.
 - Fictional AI companion discovery and profile cards.
-- Simulated chat with sample replies only; no live AI model is connected.
+- Android chat is wired to the protected, moderated OpenAI Responses API Edge Function; live replies remain unavailable until its secret is configured, the function is deployed, and end-to-end tests pass.
 - Adults-only, text-only, non-graphic roleplay previews.
 - Preview coin wallet and illustrative one-time coin packs; checkout is disabled.
 - Sign-in-first navigation.
