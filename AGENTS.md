@@ -5,6 +5,10 @@ Finish the VALVET applications: Flutter mobile app in `mobile/`, Vite web client
 
 VALVET is an unfinished 18+ prototype for fictional AI companions. Never describe it as production-ready, revenue-generating, live-AI enabled, or payment-ready unless the relevant behavior has been implemented, tested, and verified.
 
+## Active branch and architecture warning
+
+The default `main` branch is an older Firebase-based web prototype and is not the source of truth for current VALVET app implementation. The active Supabase/Flutter application work is on `fix/paypal-sandbox-fail-closed` (open PR #5), based on `feature/valvet-ios-simulator-build` (PR #3), based on `feature/build-valvet-s-first-supabase-only` (PR #2). Start app work from the active PR branch, not `main`. Do not merge the stacked PRs into `main` until the parent branches, CI results, database migration state, and app security gates have been reviewed.
+
 ## Source of truth
 Before changing code, read `README.md`, `SUPABASE-STATUS.md`, `mobile/README.md`, `mobile/pubspec.yaml`, relevant files under `mobile/lib/`, `supabase/migrations/`, `supabase/functions/`, and the relevant workflow under `.github/workflows/`.
 
