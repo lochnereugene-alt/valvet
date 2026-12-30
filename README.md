@@ -39,7 +39,7 @@ Both web and Android authentication are being moved to Supabase. Browser and mob
 | Chat | Sample replies only; no live AI |
 | Conversation persistence | Web and Android clients store user-authored messages in Supabase; Android conversation list and message history are wired |
 | Wallet | Android reads balance and transaction history from the RLS-protected server ledger; purchases remain disabled by default |
-| Payments | Disabled; no checkout or coin crediting until a verified server-side PayPal workflow is implemented and tested |
+| Payments | PayPal Sandbox Edge Function source and a server-only idempotent 100-coin credit migration are tracked; deployment and end-to-end Sandbox verification remain outstanding; app checkout is disabled by default |
 | Admin controls | Server-verified owner/admin roles not implemented |
 | Age assurance | Self-attestation only; independent age assurance is still required before commercial launch |
 
