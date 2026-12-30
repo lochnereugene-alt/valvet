@@ -36,6 +36,9 @@ Deno.serve(async (req: Request) => {
   if (!clientId || !clientSecret || !webhookId || !url || !service || !amount || !currency) {
     return json(503, { error: "webhook_not_configured" });
   }
+  if (amount !== "5.00" || currency !== "USD") {
+    return json(503, { error: "coin_pack_configuration_mismatch" });
+  }
 
   let event: any;
   try {
