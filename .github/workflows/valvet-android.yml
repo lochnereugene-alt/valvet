@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feature/build-valvet-s-first-supabase-only
+      - feature/valvet-ios-simulator-build
     paths:
       - "mobile/**"
       - ".github/workflows/valvet-android.yml"

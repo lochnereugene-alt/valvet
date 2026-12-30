@@ -1,0 +1,52 @@
+name: Build VALVET iOS Simulator App
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/valvet-ios-simulator-build
+    paths:
+      - "mobile/**"
+      - ".github/workflows/valvet-ios-simulator.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios-simulator:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      VALVET_SUPABASE_URL: ${{ vars.VALVET_SUPABASE_URL || 'https://rgstwxiivigedgbhhhed.supabase.co' }}
+      VALVET_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VALVET_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_Q2_g9a3wCr42lVun8pZrHQ_50k8hMs4' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android and iOS platform projects
+        run: flutter create . --platforms=android,ios --org=za.co --project-name=valvet
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Remove generated template test
+        run: rm -f test/widget_test.dart
+      - name: Analyze Flutter app
+        run: flutter analyze --no-fatal-infos
+      - name: Build iOS Simulator app
+        run: |
+          flutter build ios --simulator --no-codesign \
+            --dart-define=SUPABASE_URL="$VALVET_SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$VALVET_SUPABASE_PUBLISHABLE_KEY"
+      - name: Package simulator app
+        run: |
+          cd build/ios/iphonesimulator
+          ditto -c -k --sequesterRsrc --keepParent Runner.app "$GITHUB_WORKSPACE/valvet-ios-simulator.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valvet-ios-simulator
+          path: valvet-ios-simulator.zip
+          if-no-files-found: error
+          retention-days: 14
