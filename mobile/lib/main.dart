@@ -695,17 +695,16 @@ class _ChatScreenState extends State<ChatScreen> {
     if (content.isEmpty || sending) return;
     setState(() => sending = true);
     try {
-      await supabase.from('messages').insert({
-        'conversation_id': widget.conversationId,
-        'user_id': supabase.auth.currentUser!.id,
-        'role': 'user',
-        'content': content,
-      });
-      await supabase
-          .from('conversations')
-          .update({'updated_at': DateTime.now().toUtc().toIso8601String()})
-          .eq('id', widget.conversationId)
-          .eq('user_id', supabase.auth.currentUser!.id);
+      final response = await supabase.functions.invoke(
+        'companion-chat',
+        body: {
+          'conversation_id': widget.conversationId,
+          'message': content,
+        },
+      );
+      if (response.status < 200 || response.status >= 300) {
+        throw Exception('AI chat is not activated yet. Please try again later.');
+      }
       controller.clear();
       if (mounted) setState(() => messages = _load());
     } catch (_) {
@@ -734,7 +733,7 @@ class _ChatScreenState extends State<ChatScreen> {
               child: Padding(
                 padding: EdgeInsets.all(12),
                 child: Text(
-                  'AI preview: messages are saved to your account, but live AI replies are not connected yet.',
+                  'Fictional AI companion chat. Messages and replies are saved to your private VALVET conversation.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white70, fontSize: 12),
                 ),
