@@ -38,7 +38,7 @@ Both web and Android authentication are being moved to Supabase. Browser and mob
 | Profile and conversation schema | Supabase migration created; RLS policies protect user-owned records |
 | Chat | Sample replies only; no live AI |
 | Conversation persistence | Web and Android clients store user-authored messages in Supabase; Android conversation list and message history are wired |
-| Wallet | Preview only; no real balance or transferable value |
+| Wallet | Android reads balance and transaction history from the RLS-protected server ledger; purchases remain disabled by default |
 | Payments | Disabled; no checkout or coin crediting until a verified server-side PayPal workflow is implemented and tested |
 | Admin controls | Server-verified owner/admin roles not implemented |
 | Age assurance | Self-attestation only; independent age assurance is still required before commercial launch |
