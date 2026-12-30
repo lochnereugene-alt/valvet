@@ -23,7 +23,7 @@ Both web and Android authentication are being moved to Supabase. Browser and mob
 - Fictional AI companion discovery and profile cards.
 - Simulated chat with sample replies only; no live AI model is connected.
 - Adults-only, text-only, non-graphic roleplay previews.
-- Preview coin wallet and illustrative one-time coin packs; checkout is disabled.
+- Web wallet includes a 100-coin / US$5.00 PayPal Sandbox test checkout and reads balances from the verified wallet ledger. No successful payment has been demonstrated; live checkout remains disabled. Android checkout remains incomplete.
 - Sign-in-first navigation.
 - Android sign-up now requires acceptance of the in-app legal draft and records the accepted document version in sign-up metadata.
 - In-app legal screen includes ownership, Terms & Conditions, privacy/POPIA, subscription, cancellation, refunds, coins and acceptable-use disclosures.
@@ -38,8 +38,8 @@ Both web and Android authentication are being moved to Supabase. Browser and mob
 | Profile and conversation schema | Supabase migration created; RLS policies protect user-owned records |
 | Chat | Sample replies only; no live AI |
 | Conversation persistence | Web client stores user-authored messages in Supabase; Android chat persistence is not wired yet |
-| Wallet | Preview only; no real balance or transferable value |
-| Payments | Disabled; no checkout or coin crediting until a verified server-side PayPal workflow is implemented and tested |
+| Wallet | Web Sandbox checkout and verified-ledger balance are wired in the migration branch; no successful payment is verified and live payments are disabled. Android wallet is still preview-only |
+| Payments | PayPal Sandbox flow is wired to server-side functions in the migration branch; end-to-end payment and idempotency tests are still pending; live payment is disabled |
 | Admin controls | Server-verified owner/admin roles not implemented |
 | Age assurance | Self-attestation only; independent age assurance is still required before commercial launch |
 
