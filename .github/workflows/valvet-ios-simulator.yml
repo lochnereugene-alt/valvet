@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/valvet-ios-simulator-build
+      - fix/paypal-sandbox-fail-closed
     paths:
       - "mobile/**"
       - ".github/workflows/valvet-ios-simulator.yml"
