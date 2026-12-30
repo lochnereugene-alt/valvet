@@ -24,6 +24,9 @@ Deno.serve(async (req: Request) => {
   if (!url || !service || !clientId || !clientSecret || !amount || !currency) {
     return html(503, "Payment setup incomplete", "The payment service is not configured yet. No coins were added.");
   }
+  if (amount !== "5.00" || currency !== "USD") {
+    return html(503, "Payment setup mismatch", "The 100-coin test package is not configured for US$5.00 USD. No coins were added.");
+  }
 
   const query = new URL(req.url).searchParams;
   const orderId = query.get("order_id");
