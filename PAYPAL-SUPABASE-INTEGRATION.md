@@ -8,7 +8,7 @@ The active app direction is the Supabase migration branch `feature/build-valvet-
 
 The web client in this branch imports `@supabase/supabase-js` and uses Supabase Auth. The PayPal Edge Functions also validate the bearer token through Supabase Auth's `/auth/v1/user` endpoint, so the identity model is compatible in principle. The earlier Firebase-vs-Supabase mismatch applies to the old `main` branch, not this migration branch.
 
-The web wallet is still a preview. The app UI does not yet call the checkout/capture functions or display a server-calculated wallet balance. A Sandbox payment cannot be tested end-to-end from the UI until that vertical slice is implemented.
+The web wallet now has a 100-coin / US$5.00 Sandbox checkout button, calls the authenticated `create-coin-checkout` Edge Function, and reads balance/history from the signed-in user's RLS-protected `wallet_transactions` ledger. The return handler captures and verifies payment server-side. The browser flow is now testable, but no successful Sandbox payment has been demonstrated yet. Android checkout remains incomplete.
 
 ## Deployed backend observed
 
@@ -23,7 +23,7 @@ These Edge Functions were observed as ACTIVE:
 | `paypal-coin-webhook` | 9 | Verifies PayPal signature and processes completed capture events |
 | `paypal-coin-return` | 9 | Captures/validates the order after the PayPal redirect and invokes the credit RPC |
 
-The corresponding function source files and `supabase/config.toml` have now been added to this GitHub branch so the deployed implementation is reviewable and version-controlled. **These GitHub changes have not been deployed to Supabase yet.**
+The corresponding function source files, shared order-reference parser, regression tests and `supabase/config.toml` have now been added to this GitHub branch so the deployed implementation is reviewable and version-controlled. The browser checkout/capture functions include CORS preflight support. **These GitHub changes have not been deployed to Supabase yet.**
 
 The browser-callable checkout and capture functions now handle CORS preflight. All four tracked functions fail closed unless `PAYPAL_ENVIRONMENT=sandbox`; they do not silently fall back to the live PayPal API.
 
@@ -51,7 +51,7 @@ The deployed checkout function sets:
 
 The previously deployed webhook selected `custom_id` or `invoice_id`, then validated the result as a bare UUID. If a capture event omitted `custom_id` and included only `invoice_id`, the `VL-` prefix caused a valid payment event to be rejected without crediting coins.
 
-The tracked `paypal-coin-webhook` source now strips the known `VL-` prefix before UUID validation. This correction is in GitHub only; the active deployed webhook remains on its earlier version until the reviewed source is deployed and tested.
+The tracked `paypal-coin-webhook` source now strips the known `VL-` prefix before UUID validation. A shared parser and Deno regression tests cover bare `custom_id`, invoice-only `VL-UUID`, malformed references and invalid custom-ID precedence. This correction is in GitHub only; the active deployed webhook remains on its earlier version until the reviewed source is deployed and tested.
 
 ## Live database vs tracked migration drift
 
@@ -79,13 +79,12 @@ No successful payment or coin credit has been demonstrated yet. A GET request to
 
 1. Configure the web app's public Supabase URL and publishable key in the hosting environment.
 2. Sign in using a verified Supabase test account.
-3. Connect the wallet UI to the authenticated checkout Edge Function; the browser must send the user's Supabase session token, never the service-role key.
-4. Create a checkout for exactly 100 coins / US$5.00 USD.
-5. Approve with a PayPal Sandbox buyer.
-6. Verify the capture API and/or signed webhook credits exactly 100 coins once.
-7. Refresh the wallet from the server-owned ledger and confirm the displayed balance.
-8. Replay the same webhook and confirm there is no duplicate credit.
-9. Test the invoice-only `VL-UUID` fallback, invalid signatures, wrong amount/currency, failed/cancelled capture, unknown order, and another user's order.
-10. Confirm pending/failed orders never credit coins.
+3. Open Wallet and create a checkout for exactly 100 coins / US$5.00 USD; the browser must send the user's Supabase session token, never the service-role key.
+4. Approve with a PayPal Sandbox buyer.
+5. Verify the PayPal return handler captures and credits exactly 100 coins once.
+6. Return to the app, refresh the wallet, and confirm the displayed balance and transaction history.
+7. Replay the same webhook and confirm there is no duplicate credit.
+8. Test the invoice-only `VL-UUID` fallback, invalid signatures, wrong amount/currency, failed/cancelled capture, unknown order, and another user's order.
+9. Confirm pending/failed orders never credit coins.
 
 Keep checkout disabled and remain in Sandbox until all checks pass. Do not switch to live PayPal or accept customer money without explicit production approval and separate legal/provider readiness.
