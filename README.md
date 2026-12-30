@@ -2,7 +2,7 @@
 
 **Business owner:** Real Irrigation Technologies trading as VALVET (Velvet Companions). The owner is Eugene Botha.
 
-**Planned pricing:** US$15 once-off sign-up fee plus US$20 monthly subscription. These are proposed launch prices only; checkout remains disabled until legal, age-assurance, provider-approval and payment-security gates are completed.
+**Planned pricing:** US$15 one-time sign-up fee plus a separate US$20 one-time purchase. Neither is recurring. These are proposed prices only; checkout remains disabled until legal, age-assurance, provider-approval and payment-security gates are completed.
 
 VALVET is an 18+ prototype for fictional AI companions. Every companion is an AI character; the current experience does not use live human performers or real-person profiles.
 
