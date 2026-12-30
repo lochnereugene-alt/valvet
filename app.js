@@ -88,7 +88,7 @@ async function loadWallet() {
     empty.textContent = "No verified coin transactions yet.";
     historyElement.appendChild(empty);
   } else {
-    transactions.forEach((item) => {
+    transactions.slice(0, 100).forEach((item) => {
       const row = document.createElement("div");
       row.className = "wallet-history-row";
       const label = document.createElement("span");
