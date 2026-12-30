@@ -35,3 +35,24 @@ Subscribe to `PAYMENT.CAPTURE.COMPLETED`. The webhook verifies every event with 
 ## Important
 
 The supplied static PayPal payment link cannot safely bind a unique VALVET member/order reference. The app therefore uses PayPal Orders API checkout instead of the static URL. The price/currency secrets must match the exact pack price in PayPal. Until all secrets and the real price/currency are configured, checkout returns a configuration error and no coins are issued. Test in PayPal sandbox before switching to live.
+
+## Create the PayPal REST API app
+
+1. Sign in at [PayPal Developer Dashboard](https://developer.paypal.com/dashboard/).
+2. Open **Apps & Credentials** and select **Sandbox** first.
+3. Choose **Create App** and name it `VALVET Coin Checkout` (Merchant app).
+4. Copy the Sandbox **Client ID** and **Secret** into Supabase Edge Function secrets as `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET`. Never put the secret in Flutter, GitHub source, or chat.
+5. In that app's settings, add the webhook URL shown above and subscribe to `PAYMENT.CAPTURE.COMPLETED`. Copy the generated webhook ID into `PAYPAL_WEBHOOK_ID`.
+6. Set `PAYPAL_ENVIRONMENT=sandbox`, then test with PayPal Sandbox buyer and business accounts.
+7. Only after a successful end-to-end sandbox test, repeat with the **Live** toggle and live credentials/webhook ID. A PayPal Business account is required to go live and for testing integrations outside the US.
+
+PayPal's official setup guide: https://developer.paypal.com/api/get-started/
+
+## 18+ direct-download edition
+
+The app's direct-distribution build contains a Wallet link to the VALVET GitHub **latest release** page:
+`https://github.com/lochnereugene-alt/valvet/releases/latest`
+
+That page will only provide an APK after a release has actually been published with the APK attached. GitHub Actions artifacts are temporary build artifacts, not a permanent public download. Publish the tested direct APK as a GitHub Release before advertising the link.
+
+The Google Play build intentionally does not display this direct-download link or the PayPal external checkout action. Do not use the Play-distributed app to route users around Google Play's content or billing rules. Keep any 18+ direct distribution as a separate build and review applicable store, age-verification, payment-provider, and local-law requirements before publishing.
