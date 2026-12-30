@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'legal_documents.dart';
 
 const violet = Color(0xFF9B75FF);
 const ink = Color(0xFF171321);
@@ -128,6 +129,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final name = TextEditingController();
   bool signup = false;
   bool adult = false;
+  bool acceptedTerms = false;
   bool busy = false;
   String? message;
   bool messageIsError = false;
@@ -160,6 +162,11 @@ class _AuthScreenState extends State<AuthScreen> {
           isError: true);
       return;
     }
+    if (signup && !acceptedTerms) {
+      showMessage('Please read and accept the legal terms to continue.',
+          isError: true);
+      return;
+    }
 
     setState(() {
       busy = true;
@@ -170,7 +177,12 @@ class _AuthScreenState extends State<AuthScreen> {
         final response = await supabase.auth.signUp(
           email: cleanEmail,
           password: password.text,
-          data: {'display_name': name.text.trim()},
+          data: {
+            'display_name': name.text.trim(),
+            'legal_terms_version': valvetLegalVersion,
+            'legal_terms_accepted': true,
+            'legal_terms_accepted_at': DateTime.now().toUtc().toIso8601String(),
+          },
         );
         if (response.session == null) {
           showMessage(
@@ -244,6 +256,12 @@ class _AuthScreenState extends State<AuthScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white70),
                     ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Real Irrigation Technologies trading as VALVET',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white54, fontSize: 11),
+                    ),
                     const SizedBox(height: 32),
                     Text(
                       signup ? 'Create your account' : 'Welcome back',
@@ -275,7 +293,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           const InputDecoration(labelText: 'Password'),
                       onSubmitted: (_) => submit(),
                     ),
-                    if (signup)
+                    if (signup) ...[
                       CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
                         value: adult,
@@ -285,6 +303,26 @@ class _AuthScreenState extends State<AuthScreen> {
                                 setState(() => adult = value ?? false),
                         title: const Text('I confirm that I am 18 or older.'),
                       ),
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: acceptedTerms,
+                        onChanged: busy
+                            ? null
+                            : (value) => setState(
+                                  () => acceptedTerms = value ?? false,
+                                ),
+                        title: const Text(
+                          'I agree to the Terms & Conditions, Privacy Notice, and subscription and refund terms.',
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: busy
+                            ? null
+                            : () => showValvetLegalDocuments(context),
+                        icon: const Icon(Icons.policy_outlined),
+                        label: const Text('Read all legal documents'),
+                      ),
+                    ],
                     if (message != null)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -318,6 +356,8 @@ class _AuthScreenState extends State<AuthScreen> {
                           ? null
                           : () => setState(() {
                                 signup = !signup;
+                                acceptedTerms = false;
+                                adult = false;
                                 message = null;
                               }),
                       child: Text(
@@ -372,6 +412,11 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const BrandMark(),
         actions: [
+          IconButton(
+            onPressed: () => showValvetLegalDocuments(context),
+            icon: const Icon(Icons.policy_outlined),
+            tooltip: 'Legal information',
+          ),
           IconButton(
             onPressed: () => supabase.auth.signOut(),
             icon: const Icon(Icons.logout),
