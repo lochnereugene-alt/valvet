@@ -46,9 +46,9 @@ Deno.serve(async (req: Request) => {
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const amount = Deno.env.get("VALVET_100_COIN_AMOUNT");
   const currency = Deno.env.get("VALVET_100_COIN_CURRENCY");
-  const base = Deno.env.get("PAYPAL_ENVIRONMENT") === "sandbox"
-    ? "https://api-m.sandbox.paypal.com"
-    : "https://api-m.paypal.com";
+  const environment = Deno.env.get("PAYPAL_ENVIRONMENT");
+  if (environment !== "sandbox") return json(503, { error: "sandbox_only_until_production_approval" });
+  const base = "https://api-m.sandbox.paypal.com";
 
   if (!clientId || !clientSecret || !webhookId || !url || !service || !amount || !currency) {
     return json(503, { error: "webhook_not_configured" });
