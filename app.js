@@ -37,12 +37,119 @@ function toast(message) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => element.classList.remove("show"), 2800);
 }
+async function loadWallet() {
+  const balanceElement = $("#wallet-balance-value");
+  const historyElement = $("#wallet-history");
+  if (!balanceElement || !historyElement) return;
+
+  if (!supabase || !state.uid) {
+    balanceElement.textContent = "—";
+    setWalletStatus("Sign in to view your wallet.", "warning");
+    return;
+  }
+
+  balanceElement.textContent = "…";
+  setWalletStatus("Loading your verified wallet transactions…");
+  const { data, error } = await supabase
+    .from("wallet_transactions")
+    .select("amount_coins, entry_type, created_at")
+    .eq("user_id", state.uid)
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    balanceElement.textContent = "—";
+    setWalletStatus("Your wallet could not be loaded. Please refresh and try again.", "error");
+    console.error("VALVET wallet read failed:", error);
+    return;
+  }
+
+  const transactions = data || [];
+  const balance = transactions.reduce((total, item) => total + (Number(item.amount_coins) || 0), 0);
+  balanceElement.textContent = balance.toLocaleString("en-US");
+  historyElement.replaceChildren();
+
+  if (!transactions.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "No verified coin transactions yet.";
+    historyElement.appendChild(empty);
+  } else {
+    transactions.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "wallet-history-row";
+      const label = document.createElement("span");
+      label.textContent = item.entry_type === "purchase" ? "Coin purchase" : String(item.entry_type || "Wallet transaction");
+      const amount = document.createElement("strong");
+      const coins = Number(item.amount_coins) || 0;
+      amount.textContent = (coins > 0 ? "+" : "") + coins.toLocaleString("en-US") + " coins";
+      const date = document.createElement("small");
+      const parsedDate = item.created_at ? new Date(item.created_at) : null;
+      date.textContent = parsedDate && !Number.isNaN(parsedDate.getTime())
+        ? parsedDate.toLocaleString()
+        : "Date unavailable";
+      row.append(label, amount, date);
+      historyElement.appendChild(row);
+    });
+  }
+
+  setWalletStatus("Wallet balance is calculated from verified server-side ledger entries.", "success");
+}
+
+function setWalletStatus(message, kind = "info") {
+  const element = $("#wallet-status");
+  if (!element) return;
+  element.textContent = message;
+  element.dataset.kind = kind;
+}
+
+async function startCoinCheckout(button) {
+  if (!state.authenticated || !state.uid) {
+    showPage("auth");
+    return;
+  }
+  if (!supabase) {
+    setWalletStatus("Secure checkout is not configured yet.", "error");
+    return;
+  }
+  if (!button || button.disabled) return;
+
+  button.disabled = true;
+  const originalLabel = button.textContent;
+  button.textContent = "Opening PayPal Sandbox…";
+  setWalletStatus("Creating your secure 100-coin Sandbox order…");
+
+  try {
+    const { data, error } = await supabase.functions.invoke("create-coin-checkout", {
+      method: "POST",
+    });
+    if (error) throw error;
+    if (typeof data?.approval_url !== "string") {
+      throw new Error("The payment service did not return an approval link.");
+    }
+
+    const approvalUrl = new URL(data.approval_url);
+    if (approvalUrl.protocol !== "https:" || !approvalUrl.hostname.endsWith("paypal.com")) {
+      throw new Error("The payment service returned an invalid PayPal approval link.");
+    }
+
+    window.valvetAnalytics?.track("coin_checkout_started", { package: "coins_100", environment: "sandbox" });
+    window.location.assign(approvalUrl.href);
+  } catch (error) {
+    console.error("VALVET Sandbox checkout could not start:", error);
+    setWalletStatus("Sandbox checkout could not start. Please try again or contact support.", "error");
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
+}
+
 function showPage(name) {
   const requestedPage = name || "discover";
   const page = (!state.authenticated && requestedPage !== "auth") ? "auth" : requestedPage;
   $$(".page").forEach(element => element.classList.toggle("active", element.id === "page-" + page));
   $$(".nav-link").forEach(element => element.classList.toggle("active", element.dataset.page === page));
   window.scrollTo({ top: 0, behavior: "smooth" });
+  if (page === "wallet") void loadWallet();
 
   // Track only non-sensitive app sections. Private chat and adults-only sections
   // are deliberately excluded from analytics.
@@ -276,6 +383,12 @@ document.addEventListener("click", event => {
   }
 });
 $("#chat-form").addEventListener("submit", sendMessage);
+$("#coin-checkout-button")?.addEventListener("click", (event) => {
+  void startCoinCheckout(event.currentTarget);
+});
+$("#wallet-refresh-button")?.addEventListener("click", () => {
+  void loadWallet();
+});
 $("#year").textContent = new Date().getFullYear();
 renderConversations();
 $("#age-overlay").hidden = true;
