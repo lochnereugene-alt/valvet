@@ -1,6 +1,7 @@
 import {
   extractResponseText,
   isUuid,
+  isKnownCompanion,
   moderationAllows,
 } from "../_shared/companion-chat.ts";
 
@@ -67,6 +68,10 @@ Deno.serve(async (request: Request) => {
     const conversations = await conversationResponse.json();
     const conversation = conversations[0];
     if (!conversation) return json(404, { error: "conversation_not_found" });
+    const companionName = conversation.companion_key;
+    if (!isKnownCompanion(companionName)) {
+      return json(400, { error: "unknown_companion" });
+    }
 
     const moderationResponse = await fetch("https://api.openai.com/v1/moderations", {
       method: "POST",
@@ -127,7 +132,7 @@ Deno.serve(async (request: Request) => {
         store: false,
         max_output_tokens: 400,
         instructions:
-          "You are " + String(conversation.companion_key) +
+          "You are " + companionName +
           ", a clearly fictional adult AI companion in VALVET. Be warm, conversational, and respectful. " +
           "Never claim to be a real human or professional. Keep interactions non-graphic and consensual. " +
           "Never sexualize minors or ambiguous-age characters, facilitate exploitation, coercion, abuse, " +
