@@ -6,7 +6,7 @@ const valvetLegalVersion = '2026-12-30-v1';
 const _sections = <({String title, String body})>[
   (
     title: '1. Who operates VALVET',
-    body: 'VALVET (also called Velvet Companions) is operated by Real Irrigation Technologies trading as VALVET. The owner is Eugene Botha. VALVET is an adults-only digital service featuring fictional AI-generated companion characters. The business contact email and registered business address must be published here before commercial launch: [insert verified business support email] and [insert registered business address].',
+    body: 'VALVET (also called Velvet Companions) is operated by Real Irrigation Technologies trading as VALVET. The owner is Eugene Botha. VALVET is an adults-only digital service featuring fictional AI-generated companion characters. The business contact email and registered business address must be published here before commercial launch: compancvalvet@gmail.com and [insert registered business address].',
   ),
   (
     title: '2. Eligibility and age assurance',
@@ -22,11 +22,11 @@ const _sections = <({String title, String body})>[
   ),
   (
     title: '5. Pricing, sign-up fee and subscription',
-    body: 'The intended launch pricing is a once-off US\$15 sign-up fee, charged once per new paid account, plus a US\$20 subscription fee every month while the subscription remains active. The sign-up fee is not a monthly fee. The monthly subscription renews automatically only if the checkout clearly discloses recurring billing and the customer gives express consent. The checkout must show the total amount, currency, billing frequency, next billing date, taxes or other charges, and cancellation method before payment. Any exchange-rate conversion, bank fee or tax must be disclosed where known. No charge may be taken without the customer confirming the order. These prices are planned prices only until checkout is enabled; no payment is currently accepted through this app.',
+    body: 'The current planned launch arrangement is two separate one-time payments: US\$15 for sign-up and US\$20 for a separate one-time purchase. Neither payment is a monthly subscription, and no automatic recurring billing is active. Each checkout must clearly identify which purchase the customer is making, show the amount and currency, and obtain confirmation before payment. Any later monthly subscription would require a separate checkout with clear recurring-billing disclosure and express consent. These prices are planned only until secure checkout is enabled; no payment is currently accepted through this app.',
   ),
   (
     title: '6. Renewal, cancellation and failed payments',
-    body: 'A customer may cancel the monthly subscription using the in-app cancellation control or the payment provider account method disclosed at checkout. Cancellation stops future renewals; access continues until the end of the already-paid billing period unless law or the checkout terms require otherwise. The once-off sign-up fee is not charged again on ordinary monthly renewal. VALVET must send or make available a receipt and clear confirmation of cancellation. Failed, reversed, disputed or unauthorized payments may result in paid features being paused while the issue is investigated. VALVET will not use hidden fees or make cancellation unreasonably difficult.',
+    body: 'The current US\$15 sign-up fee and US\$20 purchase are one-time charges and do not renew automatically. A customer who later joins a recurring subscription must be shown a separate recurring checkout and a clear cancellation method before consenting. VALVET must send or make available a receipt for each purchase. Failed, reversed, disputed or unauthorized payments may result in paid features being paused while the issue is investigated. VALVET will not use hidden fees or make cancellation unreasonably difficult.',
   ),
   (
     title: '7. Refunds and consumer rights',
@@ -54,7 +54,7 @@ const _sections = <({String title, String body})>[
   ),
   (
     title: '13. Complaints and contact',
-    body: 'For account, billing, privacy or complaints, use the verified business support email and address shown in the app and on the official service website. Those details must be completed and tested before public launch: [insert verified business support email] · [insert registered business address]. Never send a password, card PIN, CVV or one-time banking password to support.',
+    body: 'For account, billing, privacy or complaints, use the verified business support email and address shown in the app and on the official service website. Those details must be completed and tested before public launch: compancvalvet@gmail.com · [insert registered business address]. Never send a password, card PIN, CVV or one-time banking password to support.',
   ),
   (
     title: 'Privacy Notice (POPIA)',
@@ -62,7 +62,7 @@ const _sections = <({String title, String body})>[
   ),
   (
     title: 'Subscription cancellation and refunds summary',
-    body: 'The planned charges are US\$15 once on sign-up and US\$20 each month for the recurring subscription. The customer must be able to cancel future monthly renewals. Cancellation does not automatically promise a refund for a period already supplied, but statutory rights and remedies remain. Contact support promptly about duplicate, unauthorized, incorrect or failed transactions. A final policy with the provider-specific cancellation steps, processing timelines and applicable statutory cooling-off rules must be displayed before the first live sale.',
+    body: 'The current planned charges are US\$15 once for sign-up and US\$20 once for a separate purchase. Neither charge renews automatically. Any future monthly subscription must be separately disclosed and accepted, with a clear cancellation method. Statutory rights and remedies remain. Contact compancvalvet@gmail.com promptly about duplicate, unauthorized, incorrect or failed transactions. A final policy with provider-specific processing timelines and applicable statutory cooling-off rules must be displayed before the first live sale.',
   ),
   (
     title: 'Pre-launch legal notice',
