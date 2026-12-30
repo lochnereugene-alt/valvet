@@ -35,6 +35,21 @@ bool get isSupabaseConfigured =>
 
 SupabaseClient get supabase => Supabase.instance.client;
 
+/// Converts transport failures into clear, non-technical guidance for customers.
+String valvetRequestError(Object error, {required String fallback}) {
+  final details = error.toString().toLowerCase();
+  if (details.contains('failed host lookup') ||
+      details.contains('socketexception') ||
+      details.contains('name or service not known') ||
+      details.contains('no address associated with hostname')) {
+    return 'VALVET cannot reach its secure server right now. This is a connection/DNS issue, not a problem with your password or account. Please try again shortly. You do not need to change your phone settings.';
+  }
+  if (details.contains('timed out') || details.contains('timeout')) {
+    return 'The VALVET server took too long to respond. Please try again.';
+  }
+  return fallback;
+}
+
 class ValvetApp extends StatelessWidget {
   const ValvetApp({super.key});
 
@@ -210,9 +225,12 @@ class _AuthScreenState extends State<AuthScreen> {
       }
     } on AuthException catch (error) {
       showMessage(error.message, isError: true);
-    } catch (_) {
-      showMessage('Could not complete the request. Please try again.',
-          isError: true);
+    } catch (error) {
+      showMessage(
+        valvetRequestError(error,
+            fallback: 'Could not complete the request. Please try again.'),
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -236,9 +254,12 @@ class _AuthScreenState extends State<AuthScreen> {
       showMessage('A new confirmation email has been requested. Check your inbox and spam folder.');
     } on AuthException catch (error) {
       showMessage(error.message, isError: true);
-    } catch (_) {
-      showMessage('Could not resend the confirmation email. Please try again.',
-          isError: true);
+    } catch (error) {
+      showMessage(
+        valvetRequestError(error,
+            fallback: 'Could not resend the confirmation email. Please try again.'),
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -259,9 +280,12 @@ class _AuthScreenState extends State<AuthScreen> {
       showMessage('Password reset email sent. Check your inbox.');
     } on AuthException catch (error) {
       showMessage(error.message, isError: true);
-    } catch (_) {
-      showMessage('Could not send the reset email. Please try again.',
-          isError: true);
+    } catch (error) {
+      showMessage(
+        valvetRequestError(error,
+            fallback: 'Could not send the reset email. Please try again.'),
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => busy = false);
     }
