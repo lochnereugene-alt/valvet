@@ -1,4 +1,3 @@
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const html=(status:number,title:string,message:string)=>new Response("<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+title+"</title></head><body style='font:16px system-ui;background:#171321;color:white;padding:40px;text-align:center'><h1>"+title+"</h1><p>"+message+"</p><p>You may return to VALVET and refresh your wallet.</p></body></html>",{status,headers:{"content-type":"text/html; charset=utf-8"}});
 Deno.serve(async(req:Request)=>{
  if(req.method!=="GET")return html(405,"Method not allowed","Please return to VALVET.");
