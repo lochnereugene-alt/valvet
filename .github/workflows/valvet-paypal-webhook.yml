@@ -1,8 +1,11 @@
-name: VALVET PayPal webhook checks
+name: VALVET PayPal function checks
 on:
   push:
     branches: [feature/valvet-ios-simulator-build]
-    paths: ['supabase/functions/paypal-coin-webhook/**']
+    paths:
+      - 'supabase/functions/**'
+      - 'supabase/migrations/**'
+      - '.github/workflows/valvet-paypal-webhook.yml'
   workflow_dispatch:
 jobs:
   check:
@@ -10,5 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
-        with: { deno-version: v2.x }
-      - run: deno check supabase/functions/paypal-coin-webhook/index.ts
+        with:
+          deno-version: v2.x
+      - run: |
+          deno check supabase/functions/paypal-coin-webhook/index.ts
+          deno check supabase/functions/create-coin-checkout/index.ts
+          deno check supabase/functions/paypal-coin-return/index.ts
+          deno check supabase/functions/capture-coin-order/index.ts
