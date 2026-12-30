@@ -51,22 +51,33 @@ async function loadWallet() {
   const walletUserId = state.uid;
   balanceElement.textContent = "…";
   setWalletStatus("Loading your verified wallet transactions…");
-  const { data, error } = await supabase
-    .from("wallet_transactions")
-    .select("amount_coins, entry_type, created_at")
-    .eq("user_id", walletUserId)
-    .order("created_at", { ascending: false })
-    .limit(100);
 
-  if (state.uid !== walletUserId) return;
-  if (error) {
+  const transactions = [];
+  const pageSize = 500;
+  let offset = 0;
+  try {
+    while (true) {
+      const { data, error } = await supabase
+        .from("wallet_transactions")
+        .select("amount_coins, entry_type, created_at")
+        .eq("user_id", walletUserId)
+        .order("created_at", { ascending: false })
+        .range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      const page = data || [];
+      transactions.push(...page);
+      if (page.length < pageSize) break;
+      offset += pageSize;
+    }
+  } catch (error) {
+    if (state.uid !== walletUserId) return;
     balanceElement.textContent = "—";
     setWalletStatus("Your wallet could not be loaded. Please refresh and try again.", "error");
     console.error("VALVET wallet read failed:", error);
     return;
   }
 
-  const transactions = data || [];
+  if (state.uid !== walletUserId) return;
   const balance = transactions.reduce((total, item) => total + (Number(item.amount_coins) || 0), 0);
   balanceElement.textContent = balance.toLocaleString("en-US");
   historyElement.replaceChildren();
