@@ -1,6 +1,9 @@
+import { paypalApiBaseUrl } from "../_shared/paypal-environment.ts";
 const html=(status:number,title:string,message:string)=>new Response("<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+title+"</title></head><body style='font:16px system-ui;background:#171321;color:white;padding:40px;text-align:center'><h1>"+title+"</h1><p>"+message+"</p><p>You may return to VALVET and refresh your wallet.</p></body></html>",{status,headers:{"content-type":"text/html; charset=utf-8"}});
 Deno.serve(async(req:Request)=>{
  if(req.method!=="GET")return html(405,"Method not allowed","Please return to VALVET.");
+ const base=paypalApiBaseUrl(Deno.env.get("PAYPAL_ENVIRONMENT"));
+ if(!base)return html(503,"Sandbox payments only","The payment service is not configured for Sandbox. No coins were added.");
  const url=Deno.env.get("SUPABASE_URL"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),id=Deno.env.get("PAYPAL_CLIENT_ID"),secret=Deno.env.get("PAYPAL_CLIENT_SECRET"),amount=Deno.env.get("VALVET_100_COIN_AMOUNT"),currency=Deno.env.get("VALVET_100_COIN_CURRENCY");
  if(!url||!service||!id||!secret||!amount||!currency)return html(503,"Payment setup incomplete","The payment service is not configured yet. No coins were added.");
  const q=new URL(req.url).searchParams,orderId=q.get("order_id"),token=q.get("token");
@@ -12,7 +15,6 @@ Deno.serve(async(req:Request)=>{
   if(!rr.ok)return html(500,"Could not verify order","Please contact VALVET support.");
   const rows=await rr.json(),order=rows[0];if(!order||order.package_code!=="coins_100")return html(404,"Order not found","No coins were added.");
   if(order.status==="paid")return html(200,"Payment confirmed","Your 100 coins have already been credited.");
-  const base=Deno.env.get("PAYPAL_ENVIRONMENT")==="sandbox"?"https://api-m.sandbox.paypal.com":"https://api-m.paypal.com";
   const tr=await fetch(base+"/v1/oauth2/token",{method:"POST",headers:{authorization:"Basic "+btoa(id+":"+secret),"content-type":"application/x-www-form-urlencoded"},body:"grant_type=client_credentials"});
   if(!tr.ok)return html(502,"Payment verification failed","Please contact VALVET support.");
   const access=(await tr.json()).access_token;
