@@ -96,7 +96,7 @@ PostHog EU browser analytics is integrated. The public project token can be conf
 
 1. Complete web and Android Supabase configuration and test email confirmation, sign-in, password reset and sign-out.
 2. Wire Android conversation and message screens to Supabase and test RLS ownership boundaries.
-3. Add protected server-side AI and moderation functions; keep provider keys off clients.
+3. Deploy the protected `companion-chat` Edge Function after adding `OPENAI_API_KEY` as a Supabase Edge Function secret; keep provider keys off clients and complete live integration tests.
 4. Implement a server-controlled coin ledger and verified PayPal payment workflow with signature verification, idempotency and tested crediting. Keep checkout disabled until then.
 5. Implement independent age assurance, consent and boundary controls, reporting, blocking and moderation.
 6. Complete privacy, retention, deletion, backup and access-control procedures and South African legal review. The Android legal text is a working draft; verify the CIPC legal name/address and replace the support-contact placeholders before launch.
