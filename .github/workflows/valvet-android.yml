@@ -20,8 +20,10 @@ jobs:
       run:
         working-directory: mobile
     env:
-      VALVET_SUPABASE_URL: ${{ vars.VALVET_SUPABASE_URL }}
-      VALVET_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VALVET_SUPABASE_PUBLISHABLE_KEY }}
+      # Safe client-side fallback: Supabase publishable keys are designed for public apps.
+      # Repository variables may override these defaults without changing source.
+      VALVET_SUPABASE_URL: ${{ vars.VALVET_SUPABASE_URL || 'https://rgstwxiivigedgbhhhed.supabase.co' }}
+      VALVET_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VALVET_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_Q2_g9a3wCr42lVun8pZrHQ_50k8hMs4' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -37,11 +39,11 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "$VALVET_SUPABASE_URL" || -z "$VALVET_SUPABASE_PUBLISHABLE_KEY" ]]; then
-            echo "::error::Add repository variables VALVET_SUPABASE_URL and VALVET_SUPABASE_PUBLISHABLE_KEY before building a functional Android APK."
+            echo "::error::Supabase URL and public publishable key are required."
             exit 1
           fi
           if [[ "$VALVET_SUPABASE_URL" != https://*.supabase.co ]]; then
-            echo "::error::VALVET_SUPABASE_URL must be the HTTPS URL for the Valvet Supabase project."
+            echo "::error::VALVET_SUPABASE_URL must be the HTTPS URL for the VALVET Supabase project."
             exit 1
           fi
       - name: Generate Android project
