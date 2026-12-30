@@ -1,5 +1,9 @@
 # VALVET
 
+**Business owner:** Real Irrigation Technologies trading as VALVET (Velvet Companions). The owner is Eugene Botha.
+
+**Planned pricing:** US$15 once-off sign-up fee plus US$20 monthly subscription. These are proposed launch prices only; checkout remains disabled until legal, age-assurance, provider-approval and payment-security gates are completed.
+
 VALVET is an 18+ prototype for fictional AI companions. Every companion is an AI character; the current experience does not use live human performers or real-person profiles.
 
 This repository contains a product prototype and staged Supabase migration. It is **not yet a finished commercial service**.
@@ -21,6 +25,8 @@ Both web and Android authentication are being moved to Supabase. Browser and mob
 - Adults-only, text-only, non-graphic roleplay previews.
 - Preview coin wallet and illustrative one-time coin packs; checkout is disabled.
 - Sign-in-first navigation.
+- Android sign-up now requires acceptance of the in-app legal draft and records the accepted document version in sign-up metadata.
+- In-app legal screen includes ownership, Terms & Conditions, privacy/POPIA, subscription, cancellation, refunds, coins and acceptable-use disclosures.
 
 ## Functional status
 
@@ -93,7 +99,7 @@ PostHog EU browser analytics is integrated. The public project token can be conf
 3. Add protected server-side AI and moderation functions; keep provider keys off clients.
 4. Implement a server-controlled coin ledger and verified PayPal payment workflow with signature verification, idempotency and tested crediting. Keep checkout disabled until then.
 5. Implement independent age assurance, consent and boundary controls, reporting, blocking and moderation.
-6. Complete privacy, retention, deletion, backup and access-control procedures and South African legal review.
+6. Complete privacy, retention, deletion, backup and access-control procedures and South African legal review. The Android legal text is a working draft; verify the CIPC legal name/address and replace the support-contact placeholders before launch.
 7. Run security, accessibility, reliability and real-device tests before accepting customers.
 
 **Never commit service-account keys, Supabase secret/service-role keys, AI-provider secrets, payment secrets or passwords to this repository or browser/mobile code.**
