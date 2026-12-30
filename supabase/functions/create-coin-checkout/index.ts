@@ -1,8 +1,11 @@
+import { paypalApiBaseUrl } from "../_shared/paypal-environment.ts";
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json"}});
 Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return json(405,{error:"method_not_allowed"});
  const url=Deno.env.get("SUPABASE_URL"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),anon=Deno.env.get("SUPABASE_ANON_KEY"),id=Deno.env.get("PAYPAL_CLIENT_ID"),secret=Deno.env.get("PAYPAL_CLIENT_SECRET"),amount=Deno.env.get("VALVET_100_COIN_AMOUNT"),currency=Deno.env.get("VALVET_100_COIN_CURRENCY");
- const base=Deno.env.get("PAYPAL_ENVIRONMENT")==="sandbox"?"https://api-m.sandbox.paypal.com":"https://api-m.paypal.com",auth=req.headers.get("authorization");
+ const base=paypalApiBaseUrl(Deno.env.get("PAYPAL_ENVIRONMENT"));
+ if(!base)return json(503,{error:"paypal_sandbox_only"});
+ const auth=req.headers.get("authorization");
  if(!url||!service||!anon||!id||!secret||!amount||!currency||!auth)return json(503,{error:"checkout_not_configured"});
  try{
   const ur=await fetch(url+"/auth/v1/user",{headers:{apikey:anon,authorization:auth}});if(!ur.ok)return json(401,{error:"sign_in_required"});const user=await ur.json();

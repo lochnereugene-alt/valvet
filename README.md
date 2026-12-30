@@ -21,7 +21,7 @@ Both web and Android authentication are being moved to Supabase. Browser and mob
 - Sign-up, sign-in, password-reset and sign-out.
 - Supabase Auth and Row Level Security for account data.
 - Fictional AI companion discovery and profile cards.
-- Simulated chat with sample replies only; no live AI model is connected.
+- Android chat is wired to the protected, moderated OpenAI Responses API Edge Function; live replies remain unavailable until its secret is configured, the function is deployed, and end-to-end tests pass.
 - Adults-only, text-only, non-graphic roleplay previews.
 - Preview coin wallet and illustrative one-time coin packs; checkout is disabled.
 - Sign-in-first navigation.
@@ -36,10 +36,10 @@ Both web and Android authentication are being moved to Supabase. Browser and mob
 | Web authentication | Supabase Auth integration in the migration branch; hosting publishable key still required |
 | Android authentication | Supabase Auth integration added in the migration branch; CI configuration and device testing remain |
 | Profile and conversation schema | Supabase migration created; RLS policies protect user-owned records |
-| Chat | Sample replies only; no live AI |
-| Conversation persistence | Web client stores user-authored messages in Supabase; Android chat persistence is not wired yet |
-| Wallet | Preview only; no real balance or transferable value |
-| Payments | Disabled; no checkout or coin crediting until a verified server-side PayPal workflow is implemented and tested |
+| Chat | Android uses a protected, moderated OpenAI Responses API Edge Function; activation requires the server secret and deployment; no live service has been verified |
+| Conversation persistence | Web and Android clients store user-authored messages in Supabase; Android conversation list and message history are wired |
+| Wallet | Android reads balance and transaction history from the RLS-protected server ledger; purchases remain disabled by default |
+| Payments | PayPal Sandbox Edge Function source and a server-only idempotent 100-coin credit migration are tracked; deployment and end-to-end Sandbox verification remain outstanding; app checkout is disabled by default |
 | Admin controls | Server-verified owner/admin roles not implemented |
 | Age assurance | Self-attestation only; independent age assurance is still required before commercial launch |
 
@@ -96,7 +96,7 @@ PostHog EU browser analytics is integrated. The public project token can be conf
 
 1. Complete web and Android Supabase configuration and test email confirmation, sign-in, password reset and sign-out.
 2. Wire Android conversation and message screens to Supabase and test RLS ownership boundaries.
-3. Add protected server-side AI and moderation functions; keep provider keys off clients.
+3. Deploy the protected `companion-chat` Edge Function after adding `OPENAI_API_KEY` as a Supabase Edge Function secret; keep provider keys off clients and complete live integration tests.
 4. Implement a server-controlled coin ledger and verified PayPal payment workflow with signature verification, idempotency and tested crediting. Keep checkout disabled until then.
 5. Implement independent age assurance, consent and boundary controls, reporting, blocking and moderation.
 6. Complete privacy, retention, deletion, backup and access-control procedures and South African legal review. The Android legal text is a working draft; verify the CIPC legal name/address and replace the support-contact placeholders before launch.

@@ -7,12 +7,17 @@ on:
       - main
       - feature/build-valvet-s-first-supabase-only
       - feature/valvet-ios-simulator-build
+      - fix/paypal-sandbox-fail-closed
     paths:
       - "mobile/**"
       - ".github/workflows/valvet-android.yml"
 
 permissions:
   contents: read
+
+concurrency:
+  group: valvet-android-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -53,6 +58,8 @@ jobs:
         run: flutter pub get
       - name: Remove generated template test
         run: rm -f test/widget_test.dart
+      - name: Run Flutter tests
+        run: flutter test
       - name: Analyze Flutter app
         run: flutter analyze --no-fatal-infos
       - name: Build release APK

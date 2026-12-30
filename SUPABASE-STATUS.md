@@ -28,9 +28,9 @@
 1. Add `VITE_SUPABASE_PUBLISHABLE_KEY` to the Netlify environment for the web app.
 2. Add GitHub Actions repository variables `VALVET_SUPABASE_URL` and `VALVET_SUPABASE_PUBLISHABLE_KEY` for Android CI.
 3. Run clean web and Android builds, then test email sign-up, confirmation, sign-in, password reset and sign-out on real devices/browsers.
-4. Wire Android conversation/message screens to the existing Supabase tables and test RLS ownership boundaries.
+4. Android conversation list and user-message persistence are now wired to the existing Supabase tables; verify RLS ownership boundaries on a real device.
 5. Remove obsolete Firebase source/configuration and legacy deployment docs only after the Supabase web and Android cutover is verified.
-6. Add protected Edge Functions for real AI conversations, moderation and server-controlled wallet/payment processing.
+6. The protected `companion-chat` Edge Function now uses the OpenAI Responses API with input/output moderation and server-side persistence. Add `OPENAI_API_KEY` as a Supabase Edge Function secret (optional `VALVET_OPENAI_MODEL`, default `gpt-6.3-astra`), deploy the function, and complete live integration tests. PayPal Sandbox checkout/webhook source and a server-only 100-coin credit function are tracked but not deployed.
 7. Keep coin checkout and all real-money payment flows disabled until payment verification, idempotency and ledger-credit tests pass.
 8. Implement independent age assurance, moderation/reporting, privacy controls and legal review before public launch.
 

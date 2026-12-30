@@ -1,6 +1,9 @@
+import { paypalApiBaseUrl } from "../_shared/paypal-environment.ts";
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json"}});
 Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return json(405,{error:"method_not_allowed"});
+ const base=paypalApiBaseUrl(Deno.env.get("PAYPAL_ENVIRONMENT"));
+ if(!base)return json(503,{error:"paypal_sandbox_only"});
  const url=Deno.env.get("SUPABASE_URL"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),anon=Deno.env.get("SUPABASE_ANON_KEY"),id=Deno.env.get("PAYPAL_CLIENT_ID"),secret=Deno.env.get("PAYPAL_CLIENT_SECRET"),amount=Deno.env.get("VALVET_100_COIN_AMOUNT"),currency=Deno.env.get("VALVET_100_COIN_CURRENCY"),auth=req.headers.get("authorization");
  if(!url||!service||!anon||!id||!secret||!amount||!currency||!auth)return json(503,{error:"capture_not_configured"});
  try{
@@ -12,7 +15,6 @@ Deno.serve(async(req:Request)=>{
   if(!rr.ok)return json(500,{error:"order_lookup_failed"});const rows=await rr.json(),order=rows[0];
   if(!order||order.package_code!=="coins_100"||!order.paypal_order_id)return json(404,{error:"order_not_found"});
   if(order.status==="paid")return json(200,{credited:true,already_credited:true,coins:100});
-  const base=Deno.env.get("PAYPAL_ENVIRONMENT")==="sandbox"?"https://api-m.sandbox.paypal.com":"https://api-m.paypal.com";
   const tr=await fetch(base+"/v1/oauth2/token",{method:"POST",headers:{authorization:"Basic "+btoa(id+":"+secret),"content-type":"application/x-www-form-urlencoded"},body:"grant_type=client_credentials"});
   if(!tr.ok)return json(502,{error:"paypal_auth_failed"});const access=(await tr.json()).access_token;
   const cr=await fetch(base+"/v2/checkout/orders/"+encodeURIComponent(order.paypal_order_id)+"/capture",{method:"POST",headers:{authorization:"Bearer "+access,"content-type":"application/json"}});
