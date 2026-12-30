@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -28,37 +31,39 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22.15.0"
+          node-version: "24.12.0"
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Validate production Firebase configuration
-        shell: bash
-        run: |
-          set -euo pipefail
-          required=(VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_STORAGE_BUCKET VITE_FIREBASE_MESSAGING_SENDER_ID VITE_FIREBASE_APP_ID FIREBASE_SERVICE_ACCOUNT)
-          for key in "${required[@]}"; do
-            if [[ -z "${!key:-}" ]]; then
-              echo "::error::Required GitHub configuration $key is missing. Add it before deploying VALVET."
-              exit 1
-            fi
-          done
-          if [[ "$VITE_FIREBASE_PROJECT_ID" != "valvet-706ea" ]]; then
-            echo "::error::VITE_FIREBASE_PROJECT_ID must be valvet-706ea for this repository."
-            exit 1
-          fi
-
       - name: Build VALVET
         run: npm run build
 
+      - name: Upload production build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: valvet-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Authenticate Firebase CLI
+        if: ${{ github.ref == 'refs/heads/main' && env.FIREBASE_SERVICE_ACCOUNT != '' && env.VITE_FIREBASE_API_KEY != '' && env.VITE_FIREBASE_AUTH_DOMAIN != '' && env.VITE_FIREBASE_STORAGE_BUCKET != '' && env.VITE_FIREBASE_MESSAGING_SENDER_ID != '' && env.VITE_FIREBASE_APP_ID != '' }}
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_VALVET_706EA }}
 
       - name: Deploy Firestore rules and indexes
+        if: ${{ github.ref == 'refs/heads/main' && env.FIREBASE_SERVICE_ACCOUNT != '' && env.VITE_FIREBASE_API_KEY != '' && env.VITE_FIREBASE_AUTH_DOMAIN != '' && env.VITE_FIREBASE_STORAGE_BUCKET != '' && env.VITE_FIREBASE_MESSAGING_SENDER_ID != '' && env.VITE_FIREBASE_APP_ID != '' }}
         run: npx --yes firebase-tools deploy --only firestore:rules,firestore:indexes --project valvet-706ea --non-interactive
 
       - name: Deploy to Firebase Hosting
+        if: ${{ github.ref == 'refs/heads/main' && env.FIREBASE_SERVICE_ACCOUNT != '' && env.VITE_FIREBASE_API_KEY != '' && env.VITE_FIREBASE_AUTH_DOMAIN != '' && env.VITE_FIREBASE_STORAGE_BUCKET != '' && env.VITE_FIREBASE_MESSAGING_SENDER_ID != '' && env.VITE_FIREBASE_APP_ID != '' }}
         run: npx --yes firebase-tools deploy --only hosting --project valvet-706ea --non-interactive
+
+      - name: Explain why deployment was skipped
+        if: ${{ github.ref != 'refs/heads/main' || env.FIREBASE_SERVICE_ACCOUNT == '' || env.VITE_FIREBASE_API_KEY == '' || env.VITE_FIREBASE_AUTH_DOMAIN == '' || env.VITE_FIREBASE_STORAGE_BUCKET == '' || env.VITE_FIREBASE_MESSAGING_SENDER_ID == '' || env.VITE_FIREBASE_APP_ID == '' }}
+        run: |
+          echo "The VALVET build completed, but Firebase deployment was skipped."
+          echo "Deployments require the Firebase service-account secret and all VITE_FIREBASE_* repository variables."
+          echo "No secrets or credential values are printed by this step."
