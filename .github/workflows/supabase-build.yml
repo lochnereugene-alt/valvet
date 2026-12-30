@@ -41,6 +41,8 @@ jobs:
           deno check --no-lock supabase/functions/capture-coin-order/index.ts
           deno check --no-lock supabase/functions/paypal-coin-webhook/index.ts
           deno check --no-lock supabase/functions/paypal-coin-return/index.ts
+      - name: Test PayPal webhook order-reference parsing
+        run: deno test --no-lock supabase/functions/paypal-coin-webhook/index_test.ts
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
