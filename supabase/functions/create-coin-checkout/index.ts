@@ -16,9 +16,9 @@ Deno.serve(async (req: Request) => {
   const secret = Deno.env.get("PAYPAL_CLIENT_SECRET");
   const amount = Deno.env.get("VALVET_100_COIN_AMOUNT");
   const currency = Deno.env.get("VALVET_100_COIN_CURRENCY");
-  const base = Deno.env.get("PAYPAL_ENVIRONMENT") === "sandbox"
-    ? "https://api-m.sandbox.paypal.com"
-    : "https://api-m.paypal.com";
+  const environment = Deno.env.get("PAYPAL_ENVIRONMENT");
+  if (environment !== "sandbox") return json(503, { error: "sandbox_only_until_production_approval" });
+  const base = "https://api-m.sandbox.paypal.com";
   const auth = req.headers.get("authorization");
 
   if (!url || !service || !anon || !id || !secret || !amount || !currency || !auth) {
