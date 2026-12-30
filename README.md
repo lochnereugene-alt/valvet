@@ -2,7 +2,7 @@
 
 **Business owner:** Real Irrigation Technologies trading as VALVET (Velvet Companions). The owner is Eugene Botha.
 
-**Planned pricing:** US$15 one-time sign-up fee plus a separate US$20 one-time purchase. Neither is recurring. These are proposed prices only; checkout remains disabled until legal, age-assurance, provider-approval and payment-security gates are completed.
+**Pricing:** Commercial pricing is not finalized. The current PayPal Sandbox test package is 100 coins for US$5.00 USD; this is a test price, not approval to collect live customer payments.
 
 VALVET is an 18+ prototype for fictional AI companions. Every companion is an AI character; the current experience does not use live human performers or real-person profiles.
 
@@ -79,7 +79,7 @@ The migration in `supabase/migrations/` creates:
 
 RLS is enabled on all five tables. Clients can create user-authored messages and pending coin-order requests, but cannot create assistant messages, change order/payment state, set order amounts or coins, or write wallet ledger entries. Payment verification and ledger credits must be implemented in trusted server-side functions.
 
-See [SUPABASE-STATUS.md](./SUPABASE-STATUS.md) for the migration status and remaining gates.
+See [SUPABASE-STATUS.md](./SUPABASE-STATUS.md) for the migration status and remaining gates. See [PAYPAL-SUPABASE-INTEGRATION.md](./PAYPAL-SUPABASE-INTEGRATION.md) for the tracked Sandbox payment functions, webhook fix, live schema drift and test plan.
 
 ## Standalone campaign pages
 
