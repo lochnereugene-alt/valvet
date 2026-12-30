@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'legal_documents.dart';
 
 const violet = Color(0xFF9B75FF);
@@ -455,9 +456,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final pages = [
       _discover(),
       _placeholder('Messages', 'Your conversations will appear here.'),
-      _placeholder(
-          'Wallet',
-          'Planned one-time payments: US\$15 sign-up + US\$20 separate one-time purchase. Checkout is disabled until secure payment verification is ready.'),
+      _wallet(),
       _placeholder('Account', "${supabase.auth.currentUser?.email ?? 'Your account.'}\n\nVALVET support: $valvetSupportEmail"),
     ];
     return Scaffold(
@@ -493,6 +492,44 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
     );
+  }
+
+
+  Widget _wallet() => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.account_balance_wallet_outlined, size: 52, color: violet),
+              const SizedBox(height: 16),
+              const Text('Your VALVET wallet', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              const Text('Purchase 100 coins securely through PayPal. Coins are released only after server-side payment verification.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
+              const SizedBox(height: 20),
+              FilledButton.icon(onPressed: _startCoinPurchase, icon: const Icon(Icons.add_card), label: const Text('Buy 100 coins')),
+            ],
+          ),
+        ),
+      );
+
+  Future<void> _startCoinPurchase() async {
+    try {
+      final response = await supabase.functions.invoke('create-coin-checkout');
+      final data = response.data;
+      if (response.status < 200 || response.status >= 300 || data is! Map || data['approval_url'] is! String) {
+        throw Exception('Secure checkout is not configured yet. Please try again later.');
+      }
+      final approval = Uri.parse(data['approval_url'] as String);
+      if (!await launchUrl(approval, mode: LaunchMode.externalApplication)) {
+        throw Exception('Could not open PayPal checkout.');
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
   }
 
   Widget _discover() {
