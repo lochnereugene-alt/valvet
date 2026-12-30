@@ -15,7 +15,7 @@ Deno.serve(async(req:Request)=>{
   const access=await token(base,id,secret),vr=await fetch(base+"/v1/notifications/verify-webhook-signature",{method:"POST",headers:{authorization:"Bearer "+access,"content-type":"application/json"},body:JSON.stringify(payload)});
   if(!vr.ok)return json(502,{error:"verification_unavailable"});if((await vr.json()).verification_status!=="SUCCESS")return json(401,{error:"signature_not_verified"});
   if(event.event_type!=="PAYMENT.CAPTURE.COMPLETED")return json(200,{received:true,ignored:true});
-  const cap=event.resource??{},ref=normalizePayPalOrderReference(cap.custom_id??cap.invoice_id),amt=cap.amount??{};
+  const cap=event.resource??{},ref=normalizePayPalOrderReference(cap.custom_id)??normalizePayPalOrderReference(cap.invoice_id),amt=cap.amount??{};
   if(!ref||typeof cap.id!=="string")return json(202,{received:true,credited:false,reason:"missing_order_reference"});
   if(cap.status!=="COMPLETED"||String(amt.value)!==amount||String(amt.currency_code)!==currency)return json(202,{received:true,credited:false,reason:"amount_currency_or_status_mismatch"});
   const r=await fetch(url+"/rest/v1/rpc/credit_valvet_paypal_coin_order",{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({p_order_id:ref,p_paypal_capture_id:cap.id,p_paypal_event_id:String(event.id??cap.id)})});
