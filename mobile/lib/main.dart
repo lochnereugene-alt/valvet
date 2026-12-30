@@ -8,6 +8,7 @@ const ink = Color(0xFF171321);
 const surface = Color(0xFF211D2D);
 const valvetSupportEmail = 'compancvalvet@gmail.com';
 const isDirectDistribution = bool.fromEnvironment('VALVET_DIRECT_DISTRIBUTION', defaultValue: false);
+const isPayPalSandboxEnabled = bool.fromEnvironment('VALVET_PAYPAL_SANDBOX_ENABLED', defaultValue: false);
 const adultEditionDownloadUrl = String.fromEnvironment(
   'VALVET_ADULT_EDITION_DOWNLOAD_URL',
   defaultValue: 'https://github.com/lochnereugene-alt/valvet/releases/latest',
@@ -521,25 +522,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _startCoinPurchase() async {
-    try {
-      final response = await supabase.functions.invoke('create-coin-checkout');
-      final data = response.data;
-      if (response.status < 200 || response.status >= 300 || data is! Map || data['approval_url'] is! String) {
-        throw Exception('Secure checkout is not configured yet. Please try again later.');
-      }
-      final approval = Uri.parse(data['approval_url'] as String);
-      if (!await launchUrl(approval, mode: LaunchMode.externalApplication)) {
-        throw Exception('Could not open PayPal checkout.');
-      }
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
-      );
-    }
-  }
-
   Widget _discover() {
     final choices = companions[selectedGroup]!;
     return ListView(
@@ -756,6 +738,11 @@ class _ChatScreenState extends State<ChatScreen> {
         'role': 'user',
         'content': content,
       });
+      await supabase
+          .from('conversations')
+          .update({'updated_at': DateTime.now().toUtc().toIso8601String()})
+          .eq('id', widget.conversationId)
+          .eq('user_id', supabase.auth.currentUser!.id);
       controller.clear();
       if (mounted) setState(() => messages = _load());
     } catch (_) {
@@ -872,12 +859,21 @@ class _WalletScreenState extends State<WalletScreen> {
   bool purchasing = false;
 
   Future<List<Map<String, dynamic>>> _load() async {
-    final rows = await supabase
-        .from('wallet_transactions')
-        .select('amount_coins, entry_type, created_at')
-        .eq('user_id', supabase.auth.currentUser!.id)
-        .order('created_at', ascending: false);
-    return List<Map<String, dynamic>>.from(rows);
+    final allRows = <Map<String, dynamic>>[];
+    var offset = 0;
+    const pageSize = 500;
+    while (true) {
+      final page = await supabase
+          .from('wallet_transactions')
+          .select('amount_coins, entry_type, created_at')
+          .eq('user_id', supabase.auth.currentUser!.id)
+          .order('created_at', ascending: false)
+          .range(offset, offset + pageSize - 1);
+      allRows.addAll(List<Map<String, dynamic>>.from(page));
+      if (page.length < pageSize) break;
+      offset += pageSize;
+    }
+    return allRows;
   }
 
   Future<void> _refresh() async {
@@ -940,7 +936,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
                 if (snapshot.hasError)
                   const Padding(padding: EdgeInsets.all(12), child: Text('Could not load wallet. Pull down to retry.', textAlign: TextAlign.center)),
-                if (!snapshot.hasError && isDirectDistribution) ...[
+                if (!snapshot.hasError && isPayPalSandboxEnabled) ...[
                   const SizedBox(height: 18),
                   FilledButton.icon(
                     onPressed: purchasing ? null : _purchase,
@@ -949,10 +945,10 @@ class _WalletScreenState extends State<WalletScreen> {
                   ),
                   const SizedBox(height: 8),
                   const Text('Test checkout only. No live payments are enabled.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
-                ] else if (!isDirectDistribution)
+                ] else if (!isPayPalSandboxEnabled)
                   const Padding(
                     padding: EdgeInsets.only(top: 16),
-                    child: Text('Purchases are disabled in this build. Use the approved store billing flow when it is enabled.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
+                    child: Text('Coin purchases are disabled until independent age assurance, payment-provider approval, and end-to-end payment checks are complete.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
                   ),
                 const SizedBox(height: 24),
                 const Text('Transaction history', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
