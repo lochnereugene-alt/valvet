@@ -557,7 +557,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       })
                       .select('id')
                       .single();
-                  if (!context.mounted) return;
+                  if (!mounted) return;
                   await Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => ChatScreen(
@@ -567,7 +567,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   );
                 } catch (_) {
-                  if (!context.mounted) return;
+                  if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Could not start this conversation. Please try again.')),
                   );
