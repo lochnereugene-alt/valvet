@@ -17,7 +17,9 @@
 - Flutter Android sign-up/sign-in, password-reset email and session persistence use Supabase; Android conversation/message persistence remains incomplete.
 - Browser and Android clients use only the project URL and public publishable key. No service-role key or provider secrets are used in client code.
 - Four PayPal Edge Functions are deployed and active in the connected project; their source and JWT verification configuration are now tracked under `supabase/functions/` and `supabase/config.toml`.
-- Tracked checkout/capture functions manually validate the caller's Supabase Auth bearer token and now include browser CORS preflight handling.
+- Tracked checkout/capture functions manually validate the caller's Supabase Auth bearer token and include browser CORS preflight handling.
+- Web wallet UI now calls the checkout function for the 100-coin / US$5.00 Sandbox package and reads the signed-in user's balance from their RLS-protected wallet ledger.
+- A wallet refresh control and recent transaction history are included; no successful Sandbox payment has been verified yet.
 - Tracked PayPal functions fail closed unless `PAYPAL_ENVIRONMENT=sandbox`; no live API fallback is permitted in this branch.
 - The tracked webhook source normalizes the `VL-<UUID>` invoice fallback before UUID validation. The deployed webhook still requires an update before this fix is active.
 
@@ -37,10 +39,10 @@ The live database has payment columns not present in the initial tracked migrati
 1. Configure the web app's `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the hosting environment.
 2. Add GitHub Actions Android variables `VALVET_SUPABASE_URL` and `VALVET_SUPABASE_PUBLISHABLE_KEY`; run the Android analyze/build workflow and install the APK on a test device.
 3. Complete a clean web build on this branch and verify the actual result in GitHub Actions.
-4. Connect the web wallet UI to the checkout/capture Edge Functions and server-owned ledger; do not trust a browser-supplied balance or payment status.
+4. Complete browser testing of the web wallet checkout, PayPal redirect/return, ledger refresh and error states; do not trust a browser-supplied balance or payment status.
 5. Wire Android conversation/message screens to the existing Supabase tables and test RLS ownership boundaries.
 6. Add a reproducible migration for the payment columns already present in the live database.
-7. Deploy the tracked PayPal webhook fallback/CORS/Sandbox-only corrections only after reviewing the exact diff; then run the complete PayPal Sandbox acceptance tests in [PAYPAL-SUPABASE-INTEGRATION.md](./PAYPAL-SUPABASE-INTEGRATION.md).
+7. Run the tracked Edge Function type-check and PayPal webhook reference regression test in GitHub Actions. Deploy the tracked webhook fallback/CORS/Sandbox-only corrections only after reviewing the exact diff; then run the complete PayPal Sandbox acceptance tests in [PAYPAL-SUPABASE-INTEGRATION.md](./PAYPAL-SUPABASE-INTEGRATION.md).
 8. Add protected Edge Functions for real AI conversations and moderation.
 9. Implement independent age assurance, moderation/reporting, privacy controls and legal review before public launch.
 
